@@ -2,49 +2,61 @@
 {% block title %}One hub for your freelance career{% endblock %}
 {% block content %}
 <div class="landing">
-<section class="hero">
-<div><span class="eyebrow">Freelance business management</span>
-<h1>One Hub for Your Entire Freelance Career.</h1>
-<p>Manage clients, organize projects, track payments, and stay connected with your business through one simple workspace.</p>
-<div class="row"><a class="btn" href="/accounts/signup/">Get Started</a><a class="btn secondary" href="#features">Explore Features</a>
-</div>
-</div>
-<figure class="preview panel" aria-label="Illustrative dashboard preview with sample projects">
-<div class="row"><strong class="brand">FreelanceHub</strong><small>Sample workspace</small>
-</div>
-<h2>Dashboard overview</h2>
-<div class="grid">
-<div><small>Active projects</small>
-<h3>Website redesign</h3><progress aria-label="Website redesign" value="75" max="100"></progress> 75%
-<h3>Brand guidelines</h3><progress aria-label="Brand guidelines" value="40" max="100"></progress> 40%</div>
-<div class="panel"><small>Pending invoice</small>
-<h2>PKR 38,500</h2><span class="badge pending">Pending</span>
-</div>
-</div>
-</figure>
-</section>
-<section id="features">
-<h2>Core features</h2>
-<div class="cards">
-<article class="panel">
-{% include "components/icon.html" with icon="Clients" %}
-<h3>Client management</h3>Keep contact details, notes and billing history together.</article>
-<article class="panel">
-{% include "components/icon.html" with icon="Projects" %}
-<h3>Project management</h3>Plan deadlines and move tasks across a shared board.</article>
-<article class="panel">
-{% include "components/icon.html" with icon="Invoices" %}
-<h3>Smart invoicing</h3>Preview tax and balances before you print.</article>
-<article class="panel">
-{% include "components/icon.html" with icon="Inbox" %}
-<h3>Centralized communication</h3>Record client conversations privately with your team.</article>
-</div>
-</section>
-<section id="how" class="panel">
-<h2>How it works</h2>
-<ol><li>Create your workspace and add a client.</li><li>Plan a project, assign tasks and track progress.</li><li>Issue an invoice and record each payment.</li></ol>
-<a class="btn" href="/accounts/signup/">Get Started</a>
-</section>
-{% include "components/footer.html" %}
+  <section class="hero" aria-labelledby="headline">
+    <div class="hero-copy">
+      <h1 id="headline">One hub for your <span>freelance career.</span></h1>
+      <p>Keep client details, project deadlines and payments together. See what needs your attention before you start your day.</p>
+      <div class="row">
+        {% if user.is_authenticated %}
+          <a class="btn" href="/dashboard/">Open dashboard {% include 'components/icon.html' with icon='arrow' %}</a>
+        {% else %}
+          <a class="btn" href="/accounts/signup/">Get Started {% include 'components/icon.html' with icon='arrow' %}</a>
+        {% endif %}
+        <a class="btn secondary" href="#features">Explore features</a>
+      </div>
+    </div>
+    {% include "dashboard/preview.html" %}
+  </section>
+  <section id="features" aria-labelledby="features-title">
+    <header class="section-title">
+      <span>Features</span>
+      <h2 id="features-title">From first contact to final payment</h2>
+    </header>
+    <div class="cards">
+      <article class="panel">
+        <span class="glyph">{% include "components/icon.html" with icon="Clients" %}</span>
+        <h3>Client directory</h3><p>Find contacts, past projects and outstanding balances in each client’s profile.</p>
+      </article>
+      <article class="panel">
+        <span class="glyph">{% include "components/icon.html" with icon="Board" %}</span>
+        <h3>Project boards</h3><p>Assign tasks, set deadlines and see what’s in progress or overdue.</p>
+      </article>
+      <article class="panel">
+        <span class="glyph">{% include "components/icon.html" with icon="Invoices" %}</span>
+        <h3>Invoicing</h3><p>Calculate tax, print invoices and track partial payments in each currency.</p>
+      </article>
+      <article class="panel">
+        <span class="glyph">{% include "components/icon.html" with icon="Inbox" %}</span>
+        <h3>Shared inbox</h3><p>Record decisions and follow-ups in a private team thread for each client.</p>
+      </article>
+    </div>
+  </section>
+  <section id="how" aria-labelledby="how-title">
+    <header class="section-title">
+      <span>How it works</span>
+      <h2 id="how-title">Start with one client</h2>
+    </header>
+    <ol class="steps">
+      <li><span class="glyph">{% include 'components/icon.html' with icon='Clients' %}</span>
+        <h3>Add a client</h3><p>Set up your workspace and save their contact details.</p></li>
+      <li><span class="glyph">{% include 'components/icon.html' with icon='Projects' %}</span>
+        <h3>Plan the work</h3><p>Create a project and move tasks across the board as you go.</p></li>
+      <li><span class="glyph">{% include 'components/icon.html' with icon='Payments' %}</span>
+        <h3>Track payments</h3><p>Prepare an invoice and record each payment until the balance reaches zero.</p></li>
+    </ol>
+    {% if user.is_authenticated %}<a class="btn" href="/clients/">Open client directory</a>
+    {% else %}<a class="btn" href="/accounts/signup/">Create your workspace {% include 'components/icon.html' with icon='arrow' %}</a>{% endif %}
+  </section>
+  {% include "components/footer.html" %}
 </div>
 {% endblock %}

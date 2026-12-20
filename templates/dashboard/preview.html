@@ -1,0 +1,35 @@
+<figure class="preview" aria-label="Dashboard with illustrative project and invoice records">
+  <figcaption>
+    {% load static %}<img src="{% static 'icons/favicon.svg' %}" alt="" width="24" height="24">
+    <strong>FreelanceHub</strong><span>Sample workspace</span>
+  </figcaption>
+  <div class="preview-body">
+    <div class="preview-rail" aria-hidden="true">
+      {% include 'components/icon.html' with icon='Dashboard' %}
+      {% include 'components/icon.html' with icon='Clients' %}
+      {% include 'components/icon.html' with icon='Projects' %}
+      {% include 'components/icon.html' with icon='Board' %}
+      {% include 'components/icon.html' with icon='Invoices' %}
+      {% include 'components/icon.html' with icon='Inbox' %}
+    </div>
+    <div class="preview-content">
+      <h2>Dashboard overview</h2>
+      <section class="panel">
+        <h3>Active projects</h3>
+        <div class="preview-project">
+          <span>Website redesign</span>
+          {% include "components/progress.html" with name="Website redesign" percent=75 %}
+        </div>
+        <div class="preview-project">
+          <span>Brand guidelines</span>
+          {% include "components/progress.html" with name="Brand guidelines" percent=40 %}
+        </div>
+      </section>
+      <section class="panel">
+        <h3>Invoices</h3>
+        <div class="sample-invoice"><span>Cedar Loom</span><strong>PKR 26,400</strong>{% include "components/badge.html" with status="Paid" %}</div>
+        <div class="sample-invoice"><span>Orbit Leaf</span><strong>PKR 28,600</strong>{% include "components/badge.html" with status="Pending" %}</div>
+      </section>
+    </div>
+  </div>
+</figure>

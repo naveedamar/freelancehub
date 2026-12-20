@@ -1,24 +1,24 @@
 <aside id="side"><strong>{{ space.name }}</strong>
 <small>{{ user.get_full_name }} · {% if user == space.owner %}Owner{% else %}Editor{% endif %}</small>
-<nav>
+<nav aria-label="Workspace">
 <a href="/dashboard/" {% if request.path == "/dashboard/" %}aria-current="page"{% endif %}>
 {% include "components/icon.html" with icon="Dashboard" %}Dashboard</a>
-<a href="/clients/" {% if request.path == "/clients/" %}aria-current="page"{% endif %}>
+<a href="/clients/" {% if "/clients/" in request.path %}aria-current="page"{% endif %}>
 {% include "components/icon.html" with icon="Clients" %}Clients</a>
-<a href="/projects/" {% if request.path == "/projects/" %}aria-current="page"{% endif %}>
+<a href="/projects/" {% if "/projects/" in request.path and "/tasks/" not in request.path and "/board/" not in request.path %}aria-current="page"{% endif %}>
 {% include "components/icon.html" with icon="Projects" %}Projects</a>
-<a href="/projects/board/" {% if request.path == "/projects/board/" %}aria-current="page"{% endif %}>
+<a href="/projects/board/" {% if "/board/" in request.path or "/tasks/" in request.path %}aria-current="page"{% endif %}>
 {% include "components/icon.html" with icon="Board" %}Board</a>
-<a href="/billing/" {% if request.path == "/billing/" %}aria-current="page"{% endif %}>
+<a href="/billing/" {% if "/billing/" in request.path and "/payments/" not in request.path %}aria-current="page"{% endif %}>
 {% include "components/icon.html" with icon="Invoices" %}Invoices</a>
 <a href="/billing/payments/" {% if request.path == "/billing/payments/" %}aria-current="page"{% endif %}>
 {% include "components/icon.html" with icon="Payments" %}Payments</a>
-<a href="/messages/" {% if request.path == "/messages/" %}aria-current="page"{% endif %}>
+<a href="/messages/" {% if "/messages/" in request.path %}aria-current="page"{% endif %}>
 {% include "components/icon.html" with icon="Inbox" %}Inbox</a>
 <a href="/accounts/settings/" {% if request.path == "/accounts/settings/" %}aria-current="page"{% endif %}>
 {% include "components/icon.html" with icon="Settings" %}Settings</a>
 </nav>
 <form action="/accounts/logout/" method="post">{% csrf_token %}
-<button class="secondary">Log out</button>
+<button class="secondary">{% include "components/icon.html" with icon="logout" %} Log out</button>
 </form>
 </aside>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Task board{% endblock %}{% block content %}
-<div class="row between">
-<h1>Task board</h1><a class="btn" href="/projects/tasks/new/?project={{ request.GET.project }}">Add task</a>
-</div>
+<header class="page-head">
+<h1>Task board</h1><a class="btn" href="/projects/tasks/new/?project={{ request.GET.project|urlencode }}">{% include "components/icon.html" with icon="plus" %}Add task</a>
+</header>
 <form class="filters">
 <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search tasks" aria-label="Search tasks">
 <select name="project" aria-label="Project">
@@ -17,12 +17,12 @@
 <div class="board">
 {% for column,tasks in columns %}
 <section class="lane" data-column="{{ column }}">
-<h2>{{ column }} · {{ tasks|length }}</h2>
+<h2>{{ column }} <span>{{ tasks|length }}</span></h2>
 {% for t in tasks %}
 <article class="panel card" draggable="true" data-id="{{ t.pk }}">
 <small>{{ t.project }}</small>
 <h3><a href="/projects/tasks/{{ t.pk }}/">{{ t }}</a></h3>
-{% include "components/badge.html" with status=t.priority %} {{ t.due }}
+<div class="split">{% include "components/badge.html" with status=t.priority %}<small>{% include "components/icon.html" with icon="calendar" %} {{ t.due }}</small></div>
 {% if t.overdue %}<span class="badge overdue">Overdue</span>{% endif %}
 <p>{% if t.assignee %}{{ t.assignee.get_full_name|default:t.assignee.username }}{% else %}Unassigned{% endif %}</p>
 <details><summary>Move or edit</summary>
@@ -42,7 +42,7 @@
 </form>
 </details>
 </article>
-{% empty %}<p>Drop a task here.</p>
+{% empty %}<p class="empty">Drop a task here.</p>
 {% endfor %}
 </section>
 {% endfor %}

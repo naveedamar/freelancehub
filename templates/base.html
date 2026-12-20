@@ -10,7 +10,7 @@
 <script defer src="{% static 'js/app.js' %}"></script>
 <script defer src="{% static 'js/board.js' %}"></script>
 </head>
-<body>
+<body class="{% if space %}workspace{% elif request.path == '/' %}public-home{% else %}access{% endif %}">
 <a href="#main" class="skip">Skip to content</a>
 {% include 'components/top.html' %}
 <div {% if space %}class="layout"{% endif %}>

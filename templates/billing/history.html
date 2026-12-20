@@ -1,7 +1,10 @@
 {% for payment in payments %}
 <div class="item">
-<a href="/billing/{{ payment.invoice_id }}/">{{ payment.invoice }}</a> · {{ payment.invoice.client }} · {{ payment.date }}
-<strong class="amount">{{ payment.invoice.currency }} {{ payment.amount }}</strong>
-<small>{{ payment.method }} {{ payment.reference }}</small>{{ payment.notes|linebreaks }}
+  <div class="split">
+    <span><a href="/billing/{{ payment.invoice_id }}/">{{ payment.invoice }}</a> · {{ payment.invoice.client }}</span>
+    <strong class="amount">{{ payment.invoice.currency }} {{ payment.amount }}</strong>
+  </div>
+  <small>{{ payment.date }} · {{ payment.method }} {{ payment.reference }}</small>
+  {% if payment.notes %}{{ payment.notes|linebreaks }}{% endif %}
 </div>
-{% empty %}No payments yet.{% endfor %}
+{% empty %}{% include "components/empty.html" with hint="No payments recorded yet." %}{% endfor %}

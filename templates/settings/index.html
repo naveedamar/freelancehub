@@ -1,11 +1,11 @@
 {% extends "base.html" %}{% block title %}Settings{% endblock %}{% block content %}
 <h1>Settings</h1>
-<div class="grid">
+<div class="grid settings">
 <section class="panel">
 <form method="post" enctype="multipart/form-data">{% csrf_token %}
 <h2>Profile</h2>
-{% include "components/fields.html" with form=identity %}
-<h2>Business, alerts and appearance</h2>
+<div class="formgrid">{% include "components/fields.html" with form=identity %}</div>
+<h2>Business and preferences</h2>
 <small>{% if profile_uploads %}Photo · JPEG or PNG up to 2 MB.{% else %}Photo uploads are unavailable on this service.{% endif %} Defaults apply to new invoices.</small>
 {% include "components/fields.html" with form=prefs %}
 {% include "components/actions.html" with submit="Save settings" %}
@@ -37,7 +37,7 @@
 </div>{% endif %}{% endfor %}
 {% if space.owner == user %}
 <form action="/accounts/team/" method="post" data-confirm="Give this account access to all workspace data?">{% csrf_token %}
-<label>Registered editor email<input type="email" required name="email"></label>
+<label>Registered editor email<input type="email" placeholder="editor@example.com" required name="email"></label>
 <button name="action" value="add">Add editor</button>
 </form>{% endif %}
 </section>

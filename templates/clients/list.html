@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% block title %}Clients{% endblock %}
 {% block content %}
-<div class="row between">
-<h1>Client directory</h1><a class="btn" href="new/">Add client</a>
-</div>
+<header class="page-head">
+<h1>Client directory</h1><a class="btn" href="new/">{% include "components/icon.html" with icon="plus" %}Add client</a>
+</header>
 <form class="filters">
 <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Name, company or email" aria-label="Search clients">
 <select name="status" aria-label="Client status">
@@ -27,7 +27,7 @@
 <td data-label="Client"><a href="{{ c.pk }}/">{{ c }}</a></td>
 <td data-label="Company">{{ c.company|default:"—" }}</td>
 <td data-label="Email">{{ c.email }}</td>
-<td data-label="Status">{% if c.archived %}Archived{% else %}Active{% endif %}</td>
+<td data-label="Status">{% if c.archived %}<span class="badge archived">Archived</span>{% else %}<span class="badge active">Active</span>{% endif %}</td>
 </tr>
 {% empty %}
 <tr>

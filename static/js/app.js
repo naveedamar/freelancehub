@@ -1,38 +1,65 @@
 document.body.classList.add("js");
-const menu = document.querySelector("#menu");
-if (menu) {
-  const narrow = matchMedia("(max-width:960px)");
-  function navigation(open) {
+const navButton = document.querySelector("#menu, #public-toggle");
+const bell = document.querySelector(".bell");
+
+if (navButton) {
+  const nav = document.getElementById(navButton.getAttribute("aria-controls"));
+  const narrow = matchMedia("(max-width: 960px)");
+  const isWorkspace = nav.id === "side";
+
+  function setNavigation(open) {
+    navButton.setAttribute("aria-expanded", String(open));
     document.body.classList.toggle("expanded", narrow.matches && open);
-    document.body.classList.toggle("collapsed", !narrow.matches && !open);
-    menu.setAttribute("aria-expanded", String(open));
+    document.body.classList.toggle("collapsed", isWorkspace && !narrow.matches && !open);
   }
-  navigation(!narrow.matches);
-  narrow.addEventListener("change", () => navigation(!narrow.matches));
-  menu.addEventListener("click", () => navigation(menu.getAttribute("aria-expanded") !== "true"));
+  function closeMenu() {
+    if (narrow.matches) setNavigation(false);
+  }
+  setNavigation(!narrow.matches);
+  narrow.addEventListener("change", () => setNavigation(!narrow.matches));
+  navButton.addEventListener("click", () => {
+    setNavigation(navButton.getAttribute("aria-expanded") !== "true");
+  });
+  nav.addEventListener("click", event => {
+    if (event.target.closest("a")) closeMenu();
+  });
+  document.addEventListener("click", event => {
+    if (bell && !bell.contains(event.target)) bell.open = false;
+    if (!navButton.contains(event.target) && !nav.contains(event.target)) closeMenu();
+  });
   document.addEventListener("keydown", event => {
-    if (event.key !== "Escape") return;
-    const bell = document.querySelector(".bell");
-    if (bell.open) {
+    if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+    if (bell?.open) {
       bell.open = false;
       bell.querySelector("summary").focus();
-    } else if (narrow.matches && !document.querySelector("dialog[open]")) {
-      navigation(false);
-      menu.focus();
+    } else if (document.body.classList.contains("expanded")) {
+      closeMenu();
+      navButton.focus();
     }
   });
+  if (!isWorkspace && location.pathname === "/") {
+    function highlightSection() {
+      for (const link of nav.querySelectorAll("a")) {
+        if (link.pathname === "/" && link.hash === location.hash) {
+          link.setAttribute("aria-current", link.hash ? "location" : "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    }
+    highlightSection();
+    window.addEventListener("hashchange", highlightSection);
+  }
 }
-for (const input of document.querySelectorAll('input[type="password"]')) {
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "secondary";
-  toggle.textContent = "Show password";
-  toggle.setAttribute("aria-controls", input.id);
+
+for (const toggle of document.querySelectorAll(".eye")) {
+  const input = document.getElementById(toggle.getAttribute("aria-controls"));
+  toggle.hidden = false;
   toggle.addEventListener("click", () => {
-    input.type = input.type === "password" ? "text" : "password";
-    toggle.textContent = input.type === "password" ? "Show password" : "Hide password";
+    const reveal = input.type === "password";
+    input.type = reveal ? "text" : "password";
+    toggle.setAttribute("aria-pressed", String(reveal));
   });
-  input.after(toggle);
 }
 const dialog = document.querySelector("#confirm");
 document.addEventListener("submit", event => {
@@ -42,6 +69,8 @@ document.addEventListener("submit", event => {
     event.preventDefault();
     const submitter = event.submitter;
     document.querySelector("#warning").textContent = form.dataset.confirm;
+    dialog.querySelector('[value="yes"]').textContent = submitter?.textContent.trim() || "Confirm";
+    dialog.querySelector('[value="yes"]').classList.toggle("danger", submitter?.classList.contains("danger"));
     dialog.returnValue = "";
     dialog.addEventListener("close", () => {
       if (dialog.returnValue !== "yes") return;
@@ -58,13 +87,16 @@ document.addEventListener("submit", event => {
   }
   form.ariaBusy = "true";
   if (event.submitter) {
-    event.submitter.dataset.label = event.submitter.textContent;
-    event.submitter.textContent = "Working…";
+    event.submitter.classList.add("busy");
+    event.submitter.setAttribute("aria-disabled", "true");
   }
 });
 window.addEventListener("pageshow", () => {
   document.querySelectorAll('form[aria-busy]').forEach(form => form.removeAttribute("aria-busy"));
-  document.querySelectorAll("button[data-label]").forEach(button => { button.textContent = button.dataset.label; });
+  document.querySelectorAll("button.busy").forEach(button => {
+    button.classList.remove("busy");
+    button.removeAttribute("aria-disabled");
+  });
 });
 document.querySelector("#print")?.addEventListener("click", () => window.print());
 const transcript = document.querySelector(".transcript");

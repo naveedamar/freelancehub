@@ -3,7 +3,8 @@
 {% block content %}
 <section class="panel narrow">
 <h1>{{ title }}</h1>
-<form method="post">{% csrf_token %}{% include "components/fields.html" %}
+<form method="post">{% csrf_token %}
+<div class="formgrid">{% include "components/fields.html" %}</div>
 {% include "components/actions.html" %}
 </form>
 </section>

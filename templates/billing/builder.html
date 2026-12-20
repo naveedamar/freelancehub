@@ -1,11 +1,11 @@
 {% extends "base.html" %}{% load static %}{% block title %}Invoice builder{% endblock %}{% block content %}
-<h1>Invoice builder · {{ invoice }}</h1>
+<header class="page-head"><h1>Invoice builder</h1><span class="badge">{{ invoice }}</span></header>
 <form method="post" id="builder" class="panel">{% csrf_token %}
 <div class="formgrid">
 {% include "components/fields.html" %}
 </div>
 {{ items.management_form }}{{ items.non_form_errors }}
-<p>Enter up to 50 items. Check Delete to remove a line when saving.</p>
+<h2>Line items</h2><p>Enter up to 50 items. Check Delete to remove a line when saving.</p>
 <div id="lines">
 {% for form in items %}{% include "billing/line.html" %}{% endfor %}
 </div>

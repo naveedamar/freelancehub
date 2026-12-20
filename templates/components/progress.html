@@ -1,1 +1,5 @@
-<div class="row"><progress aria-label="{{ p }} progress" max="100" value="{{ p.progress }}"></progress>{{ p.progress }}%</div>
+<div class="progress-row">
+  {% firstof percent p.progress "0" as value %}
+  <progress aria-label="{% firstof name p %} progress" max="100" value="{{ value }}"></progress>
+  <span>{{ value }}%</span>
+</div>

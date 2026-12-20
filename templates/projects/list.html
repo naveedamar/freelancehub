@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Projects{% endblock %}{% block content %}
-<div class="row between">
-<h1>Projects</h1><a href="board/">Open board</a><a class="btn" href="new/">Create project</a>
-</div>
+<header class="page-head">
+<h1>Projects</h1><a href="board/">Open board</a><a class="btn" href="new/">{% include "components/icon.html" with icon="plus" %}Create project</a>
+</header>
 <form class="filters">
 <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Project name" aria-label="Search projects">
 <label>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Invoices{% endblock %}{% block content %}
-<div class="row between">
-<h1>Invoices</h1><a href="payments/">Payment history</a><a class="btn" href="new/">Create invoice</a>
-</div>
+<header class="page-head">
+<h1>Invoices</h1><a href="payments/">Payment history</a><a class="btn" href="new/">{% include "components/icon.html" with icon="plus" %}Create invoice</a>
+</header>
 <form class="filters">
 <input name="q" type="search" placeholder="Invoice number or client" aria-label="Search invoices" value="{{ request.GET.q }}">
 <select name="status" aria-label="Payment status">

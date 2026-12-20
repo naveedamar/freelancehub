@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% block title %}{{ p }}{% endblock %}{% block content %}
 <a href="/projects/">All projects</a>
-<h1>{{ p }} {% if p.archived %}· Archived{% endif %}</h1>
+<header class="page-head"><h1>{{ p }} {% if p.archived %}· Archived{% endif %}</h1>
 {% include "components/change.html" with record=p %}
+</header>
 <div class="grid">
 <section class="panel">
 <h2><a href="/clients/{{ p.client_id }}/">{{ p.client }}</a></h2>
@@ -10,7 +11,7 @@
 </section>
 <section class="panel">
 <h2>Tasks</h2>
-{% for t in p.task_set.all %}<p>{{ t }} · {{ t.due }} · {{ t.status }}</p>
+{% for t in p.task_set.all %}<div class="item split"><div>{{ t }}<small>Due {{ t.due }}</small></div>{% include "components/badge.html" with status=t.status %}</div>
 {% empty %}<p>No tasks yet.</p>
 {% endfor %}
 {% if not p.archived %}

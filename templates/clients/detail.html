@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}{{ c }}{% endblock %}
+{% block content %}
+<a href="/clients/">All clients</a>
+<h1>{{ c }} {% if c.archived %}· Archived{% endif %}</h1>
+{% include "components/change.html" with record=c %}
+<div class="grid">
+<section class="panel">
+<h2>Contact</h2><strong>{{ c.company }}</strong><p>{{ c.email }} · {{ c.phone }}</p>{{ c.address|linebreaksbr }}
+<h3>Notes</h3>{{ c.notes|linebreaksbr }}
+</section>
+<section class="panel">
+<h2>Projects</h2>
+{% for p in c.project_set.all %}<p><a href="/projects/{{ p.pk }}/">{{ p }}</a> · {{ p.status }}</p>
+{% empty %}No projects yet.{% endfor %}
+<p><a href="/projects/new/?client={{ c.pk }}">Create project</a></p>
+</section>
+<section class="panel">
+<h2>Invoices</h2>Outstanding {% include "components/money.html" %}
+{% for i in invoices %}<p><a href="/billing/{{ i.pk }}/">{{ i }}</a> · {{ i.currency }} {{ i.total }} {% include "components/badge.html" with status=i.status %}</p>
+{% endfor %}
+<a href="/billing/new/?client={{ c.pk }}">Create invoice</a>
+</section>
+<section class="panel">
+<h2>Payments</h2>
+{% include "billing/history.html" %}
+</section>
+<section class="panel">
+<h2>Messages</h2>
+{% for m in history %}<p>{{ m.body|truncatechars:120 }}</p>
+{% endfor %}<a href="/messages/{{ c.pk }}/">Open full thread</a>
+</section>
+</div>
+{% endblock %}

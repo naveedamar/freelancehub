@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Notifications{% endblock %}{% block content %}
+<div class="row between">
+<h1>Notifications</h1>
+<form action="read/" method="post">{% csrf_token %}
+<button>Mark all as read</button>
+</form>
+</div>
+<section class="panel">
+{% for n in page %}
+<div class="item"><small>{{ n.created }} · {% if n.read %}Read{% else %}Unread{% endif %}</small>
+<h3>{{ n.title }}</h3>{{ n.message }}
+<form action="{{ n.pk }}/read/" method="post" class="row">{% csrf_token %}
+<button class="secondary" name="open">Open record</button>{% if not n.read %}
+<button>Mark as read</button>{% endif %}
+</form>
+</div>
+{% empty %}No notifications. Check preferences in Settings.{% endfor %}
+</section>
+{% include "components/pagination.html" %}{% endblock %}

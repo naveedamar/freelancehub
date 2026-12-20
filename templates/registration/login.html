@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{% if signup %}Sign up{% else %}Login{% endif %}{% endblock %}
+{% block content %}
+<section class="panel auth">
+<h1>{% if signup %}Create your workspace{% else %}Welcome back{% endif %}</h1>
+<form method="post">{% csrf_token %}{% include "components/fields.html" %}
+<button>{% if signup %}Sign up{% else %}Login{% endif %}</button>
+</form>
+{% if signup %}<p>Already registered? <a href="/accounts/login/">Login</a></p>
+{% else %}<p><a href="/accounts/password_reset/">Forgot password?</a></p><a href="/accounts/signup/">Create an account</a>{% endif %}
+</section>
+{% endblock %}

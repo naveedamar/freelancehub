@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}Task board{% endblock %}{% block content %}
+<div class="row between">
+<h1>Task board</h1><a class="btn" href="/projects/tasks/new/?project={{ request.GET.project }}">Add task</a>
+</div>
+<form class="filters">
+<input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search tasks" aria-label="Search tasks">
+<select name="project" aria-label="Project">
+<option value="">All projects</option>
+{% for p in projects %}
+<option value="{{ p.pk }}" {% if request.GET.project == p.pk|stringformat:"s" %}selected{% endif %}>{{ p }}</option>
+{% endfor %}</select>
+<label>
+<input name="late" type="checkbox" {% if request.GET.late %}checked{% endif %}> Overdue only</label>
+<button>Filter</button><a href="/projects/board/">Reset</a>
+</form>
+<p role="status" id="board-status">Drag a card before another or use Move to change its column or order.</p>
+<div class="board">
+{% for column,tasks in columns %}
+<section class="lane" data-column="{{ column }}">
+<h2>{{ column }} · {{ tasks|length }}</h2>
+{% for t in tasks %}
+<article class="panel card" draggable="true" data-id="{{ t.pk }}">
+<small>{{ t.project }}</small>
+<h3><a href="/projects/tasks/{{ t.pk }}/">{{ t }}</a></h3>
+{% include "components/badge.html" with status=t.priority %} {{ t.due }}
+{% if t.overdue %}<span class="badge overdue">Overdue</span>{% endif %}
+<p>{% if t.assignee %}{{ t.assignee.get_full_name|default:t.assignee.username }}{% else %}Unassigned{% endif %}</p>
+<details><summary>Move or edit</summary>
+<form method="post" class="move" action="/projects/tasks/{{ t.pk }}/move/">{% csrf_token %}
+<select name="status" aria-label="Destination for {{ t }}">
+{% for value,label in choices %}
+<option {% if value == column %}selected{% endif %}>{{ label }}</option>
+{% endfor %}</select>
+<div class="row">
+<button>Move</button>
+<button class="secondary" name="direction" value="up">Up</button>
+<button class="secondary" name="direction" value="down">Down</button>
+</div>
+</form>
+<form class="row" method="post" action="/projects/tasks/{{ t.pk }}/delete/" data-confirm="Delete {{ t }} permanently?">{% csrf_token %}<a href="/projects/tasks/{{ t.pk }}/">Edit</a>
+<button class="danger">Delete</button>
+</form>
+</details>
+</article>
+{% empty %}<p>Drop a task here.</p>
+{% endfor %}
+</section>
+{% endfor %}
+</div>
+{% endblock %}

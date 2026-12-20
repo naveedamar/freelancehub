@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load static %}{% block title %}Invoice builder{% endblock %}{% block content %}
+<h1>Invoice builder · {{ invoice }}</h1>
+<form method="post" id="builder" class="panel">{% csrf_token %}
+<div class="formgrid">
+{% include "components/fields.html" %}
+</div>
+{{ items.management_form }}{{ items.non_form_errors }}
+<p>Enter up to 50 items. Check Delete to remove a line when saving.</p>
+<div id="lines">
+{% for form in items %}{% include "billing/line.html" %}{% endfor %}
+</div>
+<template id="prototype">
+{% include "billing/line.html" with form=items.empty_form %}
+</template>
+<button class="secondary" type="button" id="add-line">Add item</button>
+<section class="preview-box">
+<h2>Invoice preview</h2><p id="recipient"></p>
+<div id="breakdown">
+</div><p id="totals" aria-live="polite"></p>
+</section>
+{% include "components/actions.html" with cancel="/billing/" submit="Save invoice" %}
+</form>
+<script defer src="{% static 'js/invoice.js' %}"></script>
+{% endblock %}

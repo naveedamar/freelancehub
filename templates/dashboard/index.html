@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<small>Welcome, {{ user.first_name|default:user.username }}</small>
+<h1>Dashboard overview</h1>
+<div class="row actions">
+<a class="btn" href="/clients/new/">Add client</a><a class="btn secondary" href="/projects/new/">Create project</a>
+<a class="btn secondary" href="/projects/tasks/new/">Add task</a><a class="btn secondary" href="/billing/new/">Create invoice</a>
+<a class="btn secondary" href="/messages/">Open messages</a>
+</div>
+<div class="cards">
+<a class="panel metric" href="/clients/">
+{% include 'components/icon.html' with icon='Clients' %} Active clients<strong>{{ clients }}</strong><small>{{ space.client_set.count }} total</small></a>
+<a class="panel metric" href="/projects/">
+{% include 'components/icon.html' with icon='Projects' %} Active projects<strong>{{ active }}</strong></a>
+<a class="panel metric" href="/billing/?status=Pending">
+{% include 'components/icon.html' with icon='Invoices' %} Pending invoices<strong>{{ counts.Pending }}</strong></a>
+<a class="panel metric" href="/billing/?status=Overdue">
+{% include 'components/icon.html' with icon='bell' %} Overdue invoices<strong>{{ counts.Overdue }}</strong></a>
+</div>
+<div class="grid">
+<section class="panel">
+<h2>Active projects</h2>
+{% for p in projects %}
+<div class="item"><a href="/projects/{{ p.pk }}/">{{ p }}</a><small>Due {{ p.deadline }}</small>
+{% include "components/progress.html" %}
+</div>
+{% empty %}{% include "components/empty.html" with hint="Start with a client, then create a project." %}{% endfor %}
+</section>
+<section class="panel">
+<h2>Payment overview</h2>
+<dl><dt>Received</dt><dd>
+{% include "components/money.html" with amounts=received %}</dd>
+<dt>This month</dt><dd>
+{% include "components/money.html" with amounts=monthly %}</dd>
+<dt>Outstanding</dt><dd>
+{% include "components/money.html" with amounts=outstanding %}</dd></dl>
+{% for label,count in counts.items %}
+<div class="row"><span>{{ label }} · {{ count }}</span>
+<progress aria-label="{{ label }} invoices" max="{{ invoice_count|default:1 }}" value="{{ count }}"></progress>
+</div>
+{% endfor %}
+</section>
+<section class="panel">
+<h2>Project status</h2>
+{% for stage,count in stages %}
+<div class="row">{{ stage }} · {{ count }} <progress aria-label="{{ stage }} projects" value="{{ count }}" max="{{ project_count|default:1 }}"></progress>
+</div>
+{% endfor %}
+</section>
+<section class="panel">
+<h2>Upcoming project deadlines</h2>
+{% for p in projects %}<p><a href="/projects/{{ p.pk }}/">{{ p }}</a> · {{ p.deadline }}</p>
+{% empty %}No open projects.{% endfor %}
+</section>
+<section class="panel">
+<h2>Task deadlines · next 14 days and late</h2>
+{% for t in tasks %}
+<div class="item"><a href="/projects/{{ t.project_id }}/">{{ t }}</a> · {{ t.due }} {% if t.overdue %}<span class="badge overdue">Overdue</span>{% endif %}
+</div>
+{% empty %}No tasks due soon.{% endfor %}
+</section>
+<section class="panel">
+<h2>Recent messages</h2>
+{% for m in recent %}
+<div class="item"><a href="/messages/{{ m.conversation.client_id }}/">{{ m.conversation.client }}</a> · {{ m.body|truncatechars:68 }}
+</div>
+{% empty %}No communication records yet.{% endfor %}
+</section>
+<section class="panel">
+<h2>Recent activity</h2>
+{% for n in latest %}<p>{{ n.title }} · {{ n.message }}</p>
+{% empty %}No recent alerts.{% endfor %}
+</section>
+<section class="panel">
+<h2>Latest payments</h2>
+{% include "billing/history.html" %}
+</section>
+</div>
+{% endblock %}

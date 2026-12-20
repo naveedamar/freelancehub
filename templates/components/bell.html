@@ -1,0 +1,8 @@
+<details class="bell"><summary aria-label="Notifications, {{ unread }} unread">
+{% include 'components/icon.html' with icon='bell' %} {{ unread }}</summary>
+<div class="popover panel"><strong>Notifications</strong>
+{% for n in latest %}<p>{{ n.title }} · {{ n.message|truncatechars:55 }}</p>
+{% empty %}<p>No alerts yet.</p>
+{% endfor %}
+<a href="/notifications/">View notifications</a>
+</div></details>

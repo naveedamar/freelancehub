@@ -1,0 +1,17 @@
+<header class="top">
+{% if space %}
+<button class="icon" id="menu" aria-controls="side" aria-expanded="true" aria-label="Toggle navigation">
+{% include 'components/icon.html' with icon='menu' %}</button>{% endif %}
+<a class="brand" href="{% if space %}/dashboard/{% else %}/{% endif %}"><b>F</b>FreelanceHub</a>
+{% if space %}
+<form class="quick" action="/projects/">
+<input type="search" name="q" aria-label="Search projects" placeholder="Search projects…">
+</form>
+{% include "components/bell.html" %}
+<a href="/accounts/settings/" aria-label="Profile and settings" class="avatar">{% if user.profile.photo %}<img src="/accounts/photo/" alt="">{% else %}{{ user.first_name|first|upper|default:"U" }}{% endif %}</a>
+{% else %}
+<nav class="public"><a href="/">Home</a><a href="/#features">Features</a><a href="/#how">How It Works</a>
+</nav>
+{% if user.is_authenticated %}<a class="btn" href="/dashboard/">Dashboard</a>{% else %}<a href="/accounts/login/">Login</a><a class="btn" href="/accounts/signup/">Get Started</a>{% endif %}
+{% endif %}
+</header>

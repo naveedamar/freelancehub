@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}{{ p }}{% endblock %}{% block content %}
+<a href="/projects/">All projects</a>
+<h1>{{ p }} {% if p.archived %}· Archived{% endif %}</h1>
+{% include "components/change.html" with record=p %}
+<div class="grid">
+<section class="panel">
+<h2><a href="/clients/{{ p.client_id }}/">{{ p.client }}</a></h2>
+<p>{{ p.start }} – {{ p.deadline }}</p><p>{{ p.priority }} priority · Budget {{ p.budget }}</p>
+{{ p.description|linebreaks }}{% include "components/badge.html" with status=p.status %}{% include "components/progress.html" %}
+</section>
+<section class="panel">
+<h2>Tasks</h2>
+{% for t in p.task_set.all %}<p>{{ t }} · {{ t.due }} · {{ t.status }}</p>
+{% empty %}<p>No tasks yet.</p>
+{% endfor %}
+{% if not p.archived %}
+<div class="row"><a href="/projects/board/?project={{ p.pk }}">View board</a><a class="btn" href="/projects/tasks/new/?project={{ p.pk }}">Add task</a>
+</div>{% endif %}
+</section>
+</div>
+{% endblock %}

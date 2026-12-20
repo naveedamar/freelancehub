@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}Inbox{% endblock %}{% block content %}
+<h1>Inbox</h1>
+<div class="inbox {% if c %}selected{% endif %}">
+<section class="panel threads">
+<form class="filters" action="/messages/">
+<input type="search" name="q" placeholder="Find a client" aria-label="Search conversations" value="{{ request.GET.q }}">
+<button>Find</button>
+</form>
+{% for client,count in threads %}<a class="item" href="/messages/{{ client.pk }}/" {% if client == c %}aria-current="page"{% endif %}>{{ client }} {% if count %}<span class="badge">{{ count }} unread</span>{% endif %}<small>{{ client.company }}</small></a>
+{% empty %}No matches. <a href="/clients/new/">Add a client</a>
+{% endfor %}
+</section>
+<section class="panel thread">{% if c %}
+<a href="/messages/">All conversations</a>
+<h2>{{ c }}</h2><p>Internal workspace record. Messages are not delivered to this client.</p>
+{% if unseen %}
+<form method="post" action="read/">{% csrf_token %}
+<button class="secondary">Mark thread as read</button>
+</form>{% endif %}
+<div class="transcript">
+{% for m in history %}
+<div class="bubble {% if m.sender == user %}mine{% endif %}"><small>{{ m.sender.get_full_name }} · {{ m.created }} · {% if user in m.readers.all %}Read{% else %}Unread{% endif %}</small>{{ m.body|linebreaksbr }}
+</div>
+{% empty %}<p>Start a record with your first note.</p>
+{% endfor %}
+</div>
+<form method="post">{% csrf_token %}{% include "components/fields.html" %}
+<button>Post internally</button>
+</form>
+{% else %}Select a client to review or start a conversation.{% endif %}
+</section>
+</div>
+{% endblock %}

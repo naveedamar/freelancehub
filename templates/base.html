@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+<html lang="en" {% if space and user.profile.dark %}class="dark"{% endif %}>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>
+{% block title %}Workspace{% endblock %} · FreelanceHub</title>
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+<script defer src="{% static 'js/app.js' %}"></script>
+<script defer src="{% static 'js/board.js' %}"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+{% include 'components/top.html' %}
+<div {% if space %}class="layout"{% endif %}>
+{% if space %}{% include 'components/sidebar.html' %}{% endif %}
+<main id="main">
+{% for message in messages %}<p class="flash {{ message.tags }}" role="alert">{{ message }}</p>
+{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</div>
+{% include 'components/dialog.html' %}
+</body></html>

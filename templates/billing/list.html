@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Invoices{% endblock %}{% block content %}
+<div class="row between">
+<h1>Invoices</h1><a href="payments/">Payment history</a><a class="btn" href="new/">Create invoice</a>
+</div>
+<form class="filters">
+<input name="q" type="search" placeholder="Invoice number or client" aria-label="Search invoices" value="{{ request.GET.q }}">
+<select name="status" aria-label="Payment status">
+<option value="">All statuses</option>
+{% for s in states %}
+<option {% if request.GET.status == s %}selected{% endif %}>{{ s }}</option>
+{% endfor %}</select>
+<button>Search</button><a href="/billing/">Reset</a>
+</form>
+<table>
+<thead>
+<tr><th>Invoice</th><th>Client</th><th>Total</th><th>Balance</th><th>Due</th><th>Status</th>
+</tr>
+</thead>
+<tbody>
+{% for i in page %}
+<tr>
+<td data-label="Invoice"><a href="{{ i.pk }}/">{{ i }}</a></td>
+<td data-label="Client">{{ i.client }}</td>
+<td data-label="Total">{{ i.currency }} {{ i.total }}</td>
+<td data-label="Balance">{{ i.currency }} {{ i.balance }}</td>
+<td data-label="Due">{{ i.due }}</td>
+<td data-label="Status">
+{% include "components/badge.html" with status=i.status %}</td>
+</tr>
+{% empty %}
+<tr>
+<td colspan="6">No matching invoices.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% include "components/pagination.html" %}
+{% endblock %}

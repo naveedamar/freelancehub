@@ -1,0 +1,63 @@
+# Python and isolated environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.local-key
+.neon
+*.key
+*.p12
+*.pfx
+
+# Django runtime data and collected assets
+db.sqlite3
+*.sqlite3
+*.sqlite3-*
+*.sqlite
+*.sqlite-*
+media/
+staticfiles/
+*.log
+*.log.*
+logs/
+
+# Tests, type checking and tooling
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+test-results/
+playwright-report/
+node_modules/
+
+# Editors, OS metadata and temporary files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*~
+
+# Private project archives
+/docs/*.docx
+/docs/proposal/
+/docs/report/
+/docs/usability-testing/

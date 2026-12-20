@@ -1,149 +1,130 @@
 # FreelanceHub
 
-**One hub for your entire freelance career.**
+FreelanceHub is a web application for freelancers and small teams. It connects client records, project work, invoices and payments in one workspace.
 
-FreelanceHub is a web-based Freelance Client & Business Management Portal that brings clients, projects, tasks, invoices, and communication into a single user-centered workspace. It is being developed as a Human-Computer Interaction (HCI) lab project at Bahria University Karachi Campus.
+## Features
 
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
-![Figma](https://img.shields.io/badge/Figma-F24E1E?logo=figma&logoColor=white)
+- **Accounts and teams** — Email sign-in, password recovery, personal workspaces and owner-managed editor access.
+- **Dashboard** — Upcoming deadlines, project progress, recent activity and payment summaries grouped by currency.
+- **Clients** — Search, filter, archive and review related projects, invoices, payments and communication.
+- **Projects** — Track deadlines and priorities, assign tasks and reorder cards using drag-and-drop or keyboard controls.
+- **Billing** — Build multi-item invoices, preview tax, record partial payments and print or save invoices as PDFs from the browser.
+- **Communication** — Record internal notes by client, track read status and review in-app reminders.
 
-## Overview
+## Technology
 
-Freelancers and small agencies often rely on multiple tools to manage everyday business activities. This leads to fragmented information, missed deadlines, billing confusion, and unnecessary context switching. FreelanceHub aims to simplify these workflows through a consistent, accessible, and intuitive interface.
+Python, Django 6.1, Django ORM and Forms, SQLite, Pillow, server-rendered HTML, CSS and vanilla JavaScript. No frontend build step is required.
 
-**Project status:** In development. The design is based on an existing Figma prototype. The features and setup below describe the intended implementation and should be updated as development progresses.
+## Local setup
 
-## Planned features
-
-| Module | Functionality |
-| --- | --- |
-| Authentication | Registration, login, logout, and password recovery |
-| Dashboard | Active projects, pending invoices, recent messages, and alerts |
-| Client management | Add, edit, and manage client records and view their history |
-| Project management | Projects, task deadlines, and a Kanban board with To Do, In Progress, and Done columns |
-| Invoicing | Invoice creation, configurable tax rates, printable invoices, and manual payment tracking |
-| Messaging | Inbox and client-specific message threads |
-| Notifications | In-app alerts for overdue invoices and task updates |
-| Settings | Profile and notification preferences |
-
-## Human-Computer Interaction
-
-The interface is designed around the following principles:
-
-- **Consistency** — shared visual styles, controls, and navigation across modules.
-- **Visibility** — important project and payment information is easy to locate.
-- **Feedback** — meaningful status updates, validation messages, and action confirmations.
-- **Simplicity** — organized workflows with minimal unnecessary steps.
-- **Error prevention** — clear labels, input validation, and confirmation for destructive actions.
-- **Accessibility** — readable typography, keyboard navigation, and meaningful text labels alongside colors.
-- **Responsive design** — layouts intended to work across desktop and mobile browsers.
-
-Usability testing will evaluate task completion, time on task, errors, and participant satisfaction. Findings will inform iterative design improvements.
-
-## Design prototype
-
-[View the Figma prototype](https://www.figma.com/design/zmykEhELsjorSF01zHU34Y/HCI_Project?node-id=0-1)
-
-## Technology stack
-
-| Layer | Technology |
-| --- | --- |
-| Frontend | HTML, CSS, JavaScript |
-| Backend | Python, Django |
-| Database | SQLite |
-| Architecture | Django Model–View–Template (MVT) |
-| Design | Figma |
-| Version control | Git and GitHub |
-
-## Getting started
-
-The following setup is intended for the Django implementation once the application files and dependencies have been committed.
-
-### Prerequisites (Fedora Linux)
-
-- Git
-- Python 3
-- pip
+From the repository root on Fedora, install the system tools and create a virtual environment. Skip environment creation if you already have a working `.venv`.
 
 ```bash
-sudo dnf install git python3 python3-pip -y
+sudo dnf install -y git python3 python3-pip
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-### Local development
+### Environment
 
-1. Clone the repository using its GitHub clone URL and enter the project directory.
-
-   ```bash
-   git clone <repository-url>
-   cd freelancehub
-   ```
-
-2. Create and activate a virtual environment.
-
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. Install dependencies.
-
-   ```bash
-   python -m pip install -r requirements.txt
-   ```
-
-4. Configure any required environment variables using the example configuration provided by the project. Keep secret keys and credentials out of version control.
-
-5. Apply database migrations and start the development server.
-
-   ```bash
-   python manage.py migrate
-   python manage.py runserver
-   ```
-
-6. Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
-
-### Run tests
+The development defaults work without an environment file. Django reads exported variables. To override the defaults, copy the example once, edit the local copy and load it in the shell that starts Django.
 
 ```bash
+test -f .env || cp .env.example .env
+set -a
+source .env
+set +a
+```
+
+| Variable | Purpose |
+| --- | --- |
+| `DJANGO_DEBUG` | Defaults to `1` for development. Set to `0` outside local development. |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated hostnames without spaces. Defaults to localhost and the IPv4 loopback address. |
+| `DJANGO_SECRET_KEY` | Required with debug disabled. Development creates an ignored local key if this is empty. |
+
+Keep private credentials, database files and uploaded media outside version control.
+
+### Initialize and run
+
+```bash
+python manage.py check
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8000
+```
+
+Open [FreelanceHub locally](http://127.0.0.1:8000/) and choose **Get Started**. The development email backend prints password reset links in the server terminal. Keep that output private.
+
+### Optional demo workspace
+
+Run these commands against a development database only.
+
+```bash
+python manage.py seed_demo
+python manage.py changepassword demo@freelancehub.example
+```
+
+Set a password interactively for the newly created demo user, then sign in with `demo@freelancehub.example`. The command creates 10 fictional clients, 12 projects, 36 tasks and 15 PKR invoices with sample payments and messages. If the address already exists, the seeder leaves it untouched. Do not reset an existing account you do not control.
+
+## Testing
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-## Proposed repository structure
+Optional checks compare JavaScript invoice calculations with the Python implementation using Node.js.
 
-```text
-freelancehub/
-├── config/          # Django project configuration
-├── accounts/        # Authentication and user profiles
-├── dashboard/       # Business overview
-├── clients/         # Client records
-├── projects/        # Projects and Kanban tasks
-├── billing/         # Invoices and payments
-├── messaging/       # Client message threads
-├── notifications/   # In-app alerts
-├── templates/       # HTML templates
-├── static/          # CSS, JavaScript, and assets
-├── docs/            # HCI research and documentation
-├── manage.py
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
+```bash
+node tests/money.js
+python -m tests.compare_money
 ```
 
-## Development roadmap
+The browser suite requires Playwright and a Chromium installation.
 
-- [ ] Initialize Django project and database models.
-- [ ] Implement authentication and access control.
-- [ ] Build dashboard and client management.
-- [ ] Implement project management and Kanban workflows.
-- [ ] Develop invoicing and manual payment tracking.
-- [ ] Add messaging, alerts, and settings.
-- [ ] Validate responsive design and accessibility.
-- [ ] Conduct usability testing and apply feedback.
-- [ ] Complete the final report and demonstrate the application.
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+FH_BROWSER=1 python manage.py test tests.test_browser
+```
 
-## Scope and limitations
+## Deployment
 
-Payments are recorded manually. Payment gateway integration, automatic tax filing, native mobile apps, third-party integrations, and real-time message delivery are outside the initial scope. Demo data will be used to protect client privacy.
+The default settings are for local development. **Resolve the known test failure and deployment checks before publishing a live instance.**
+
+1. Install the application in an isolated environment on the target host. Use a dedicated service account and persistent storage for the database and private media. Back up existing data before applying migrations.
+2. Set `DJANGO_DEBUG=0`, an explicit host list and a unique secret key through the hosting platform. Never copy the development key or demo database.
+3. Configure a production email backend in the deployment settings. The current console backend logs password recovery links. Configure HTTPS enforcement and review HSTS after verifying HTTPS across the intended hosts.
+4. Run the following commands with the production settings active. Stop if the deployment checks report unresolved issues.
+
+```bash
+python manage.py check --deploy
+python manage.py migrate
+python manage.py collectstatic --noinput
+```
+
+5. Serve `staticfiles/` at `/static/` through the web server. Keep `media/` private. Run the WSGI entry point behind an HTTPS reverse proxy using a production server such as Gunicorn.
+
+```bash
+python -m pip install gunicorn
+gunicorn --bind 127.0.0.1:8000 config.wsgi:application
+```
+
+Verify sign-in, email delivery, asset loading and workspace isolation before enabling public traffic.
+
+## Known limitations
+
+- Profile settings can appear blank after signing in again even when the database contains the saved values.
+- Editors have access to all records in a shared workspace, including financial records.
+- Client threads are internal records. Reminders run on workspace page visits. There is no external messaging or background scheduler.
+- Payments are entered manually. The application does not process cards, file taxes or convert currencies.
+- SQLite is the configured database. Switching to PostgreSQL requires separate configuration and concurrency testing.
+
+## Technical documentation
+
+[Architecture](docs/architecture.md) · [Database and financial rules](docs/database.md) · [User flows](docs/user-flow.md) · [Interface conventions](docs/design-system.md)
+
+## License
+
+Distributed under the [MIT License](LICENSE).

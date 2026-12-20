@@ -1,0 +1,11 @@
+<div class="row"><a class="btn" href="edit/">Edit</a>
+<form method="post" action="change/">{% csrf_token %}
+{% if record.archived %}
+<button class="secondary" name="action" value="restore">Restore</button>
+{% else %}
+<button class="secondary" name="action" value="archive">Archive</button>{% endif %}
+</form>
+<form method="post" action="change/" data-confirm="Delete {{ record }} permanently? Linked records are protected.">{% csrf_token %}
+<button class="danger" name="action" value="delete">Delete</button>
+</form>
+</div>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% block title %}Settings{% endblock %}{% block content %}
+<h1>Settings</h1>
+<div class="grid">
+<section class="panel">
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<h2>Profile</h2>
+{% include "components/fields.html" with form=identity %}
+<h2>Business, alerts and appearance</h2>
+<small>Photo · JPEG or PNG up to 2 MB. Defaults apply to new invoices.</small>
+{% include "components/fields.html" with form=prefs %}
+{% include "components/actions.html" with submit="Save settings" %}
+</form>
+</section>
+<div>
+<section class="panel">
+<h2>Account</h2><a href="/accounts/password_change/">Change password</a>
+<form action="/accounts/logout/" method="post" class="row">{% csrf_token %}
+<button class="secondary">Log out</button>
+</form>
+</section>
+<section class="panel">
+<h2>Workspaces</h2>
+{% for w in spaces %}
+<form method="post" action="/accounts/switch/{{ w.pk }}/" class="row">{% csrf_token %}{{ w }}
+{% if space == w %} · Current{% else %}
+<button class="secondary">Switch</button>{% endif %}
+</form>
+{% endfor %}
+<h3>Team</h3><p>Editors can view and change all workspace records, including finances. Only the owner manages membership.</p>
+{% for m in members %}{% if m.active %}
+<div class="item">{{ m.member.get_full_name }} · {{ m.get_role_display }}
+{% if space.owner == user and m.member != user %}
+<form method="post" action="/accounts/team/" data-confirm="Remove this editor’s access?">{% csrf_token %}
+<input type="hidden" name="email" value="{{ m.member.email }}">
+<button name="action" value="remove" class="danger">Remove</button>
+</form>{% endif %}
+</div>{% endif %}{% endfor %}
+{% if space.owner == user %}
+<form action="/accounts/team/" method="post" data-confirm="Give this account access to all workspace data?">{% csrf_token %}
+<label>Registered editor email<input type="email" required name="email"></label>
+<button name="action" value="add">Add editor</button>
+</form>{% endif %}
+</section>
+</div>
+</div>
+{% endblock %}

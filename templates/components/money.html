@@ -1,0 +1,2 @@
+{% for code,value in amounts.items %}<span class="amount">{{ code }} {{ value|floatformat:"2u" }}</span>
+{% empty %}—{% endfor %}

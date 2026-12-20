@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}One hub for your freelance career{% endblock %}
+{% block content %}
+<div class="landing">
+<section class="hero">
+<div><span class="eyebrow">Freelance business management</span>
+<h1>One Hub for Your Entire Freelance Career.</h1>
+<p>Manage clients, organize projects, track payments, and stay connected with your business through one simple workspace.</p>
+<div class="row"><a class="btn" href="/accounts/signup/">Get Started</a><a class="btn secondary" href="#features">Explore Features</a>
+</div>
+</div>
+<figure class="preview panel" aria-label="Illustrative dashboard preview with sample projects">
+<div class="row"><strong class="brand">FreelanceHub</strong><small>Sample workspace</small>
+</div>
+<h2>Dashboard overview</h2>
+<div class="grid">
+<div><small>Active projects</small>
+<h3>Website redesign</h3><progress aria-label="Website redesign" value="75" max="100"></progress> 75%
+<h3>Brand guidelines</h3><progress aria-label="Brand guidelines" value="40" max="100"></progress> 40%</div>
+<div class="panel"><small>Pending invoice</small>
+<h2>PKR 38,500</h2><span class="badge pending">Pending</span>
+</div>
+</div>
+</figure>
+</section>
+<section id="features">
+<h2>Core features</h2>
+<div class="cards">
+<article class="panel">
+{% include "components/icon.html" with icon="Clients" %}
+<h3>Client management</h3>Keep contact details, notes and billing history together.</article>
+<article class="panel">
+{% include "components/icon.html" with icon="Projects" %}
+<h3>Project management</h3>Plan deadlines and move tasks across a shared board.</article>
+<article class="panel">
+{% include "components/icon.html" with icon="Invoices" %}
+<h3>Smart invoicing</h3>Preview tax and balances before you print.</article>
+<article class="panel">
+{% include "components/icon.html" with icon="Inbox" %}
+<h3>Centralized communication</h3>Record client conversations privately with your team.</article>
+</div>
+</section>
+<section id="how" class="panel">
+<h2>How it works</h2>
+<ol><li>Create your workspace and add a client.</li><li>Plan a project, assign tasks and track progress.</li><li>Issue an invoice and record each payment.</li></ol>
+<a class="btn" href="/accounts/signup/">Get Started</a>
+</section>
+{% include "components/footer.html" %}
+</div>
+{% endblock %}

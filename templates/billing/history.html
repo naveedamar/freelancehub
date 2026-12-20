@@ -1,0 +1,7 @@
+{% for payment in payments %}
+<div class="item">
+<a href="/billing/{{ payment.invoice_id }}/">{{ payment.invoice }}</a> · {{ payment.invoice.client }} · {{ payment.date }}
+<strong class="amount">{{ payment.invoice.currency }} {{ payment.amount }}</strong>
+<small>{{ payment.method }} {{ payment.reference }}</small>{{ payment.notes|linebreaks }}
+</div>
+{% empty %}No payments yet.{% endfor %}

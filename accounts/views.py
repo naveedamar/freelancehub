@@ -1,3 +1,4 @@
+from django.conf import settings as config
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.models import User
@@ -5,6 +6,8 @@ from django.db import IntegrityError, transaction
 from django.http import FileResponse, Http404, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+
+from config.media import UploadUnavailable
 
 from .access import provision, spaces, workspace
 from .forms import Identity, Preferences, Signup
@@ -32,12 +35,18 @@ def signup(request):
 def settings(request):
     data = request.POST if request.method == "POST" else None
     identity = Identity(data, instance=request.user)
-    prefs = Preferences(data, request.FILES, instance=request.user.profile)
+    prefs = Preferences(data, request.FILES or None, instance=request.user.profile)
+    if not config.PROFILE_UPLOADS:
+        prefs.fields.pop("photo")
+        if "photo" in request.FILES:
+            prefs.add_error(None, "Photo uploads are unavailable on this service.")
     if identity.is_valid() and prefs.is_valid():
         try:
             with transaction.atomic():
                 identity.save()
                 prefs.save()
+        except UploadUnavailable:
+            prefs.add_error("photo", "Photo storage is unavailable. Retry later or save without a photo.")
         except IntegrityError:
             identity.add_error("email", "Email already in use.")
         else:
@@ -50,7 +59,7 @@ def settings(request):
 @workspace
 def photo(request):
     image = request.user.profile.photo
-    if not image:
+    if not config.PROFILE_UPLOADS or not image:
         raise Http404
     try:
         response = FileResponse(image.open("rb"), content_type="image/jpeg")

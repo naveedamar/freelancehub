@@ -13,7 +13,7 @@ FreelanceHub is a web application for freelancers and small teams. It connects c
 
 ## Technology
 
-Python, Django 6.1, Django ORM and Forms, SQLite, Pillow, server-rendered HTML, CSS and vanilla JavaScript. No frontend build step is required.
+Python, Django 6.1, Django ORM and Forms, SQLite, Pillow, server-rendered HTML, CSS and vanilla JavaScript. Production uses Gunicorn, WhiteNoise and Neon PostgreSQL. No frontend build step is required.
 
 ## Local setup
 
@@ -37,13 +37,7 @@ source .env
 set +a
 ```
 
-| Variable | Purpose |
-| --- | --- |
-| `DJANGO_DEBUG` | Defaults to `1` for development. Set to `0` outside local development. |
-| `DJANGO_ALLOWED_HOSTS` | Comma-separated hostnames without spaces. Defaults to localhost and the IPv4 loopback address. |
-| `DJANGO_SECRET_KEY` | Required with debug disabled. Development creates an ignored local key if this is empty. |
-
-Keep private credentials, database files and uploaded media outside version control.
+Leave both database URLs empty for local SQLite. The development defaults allow localhost, create an ignored local signing key, store photos in `media/` and print recovery links only in the server terminal. The previous `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` and `DJANGO_ALLOWED_HOSTS` names still work if their unprefixed equivalents are absent. Keep credentials, media, recovery links and database files private.
 
 ### Initialize and run
 
@@ -89,37 +83,92 @@ python -m playwright install chromium
 FH_BROWSER=1 python manage.py test tests.test_browser
 ```
 
-## Deployment
+## Deploy to Render Free with Neon PostgreSQL
 
-The default settings are for local development. **Resolve the known test failure and deployment checks before publishing a live instance.**
+The [Blueprint](render.yaml) creates one free Python web service. It does not provision a Render database, disk or separate worker. The [free web service](https://render.com/docs/free) can spin down when idle. Expect a slower first request after inactivity. Keep persistent data off the service filesystem.
 
-1. Install the application in an isolated environment on the target host. Use a dedicated service account and persistent storage for the database and private media. Back up existing data before applying migrations.
-2. Set `DJANGO_DEBUG=0`, an explicit host list and a unique secret key through the hosting platform. Never copy the development key or demo database.
-3. Configure a production email backend in the deployment settings. The current console backend logs password recovery links. Configure HTTPS enforcement and review HSTS after verifying HTTPS across the intended hosts.
-4. Run the following commands with the production settings active. Stop if the deployment checks report unresolved issues.
+### 1. Set up Neon
+
+1. Create a free Neon project in a region near the intended Render service. Choose the branch, database and role for this application. Use an empty database for the first deployment.
+2. In **Connect**, enable connection pooling and copy the full PostgreSQL URI into the Render secret `DATABASE_URL`. Its first hostname component ends in `-pooler`.
+3. Turn pooling off and copy the direct URI for the same endpoint and database into `DIRECT_DATABASE_URL`. Preserve the URL encoding and SSL parameters. See [Neon connection guidance](https://neon.com/docs/guides/fly).
+4. Use a role with permission to create and alter the application's tables for migrations. Do not put either URI in Git, the Blueprint, a command line or screenshots.
+
+Normal requests use the pooled URL with no persistent Django connections, server-side cursors or prepared statements. TLS is required. The migration command selects the direct connection. A missing or mismatched URL stops deployment. PostgreSQL never imports the local SQLite database.
+
+### 2. Configure the service
+
+Once the reviewed changes are on GitHub, connect the repository to Render. Choose **New → Blueprint** and select `render.yaml`, or **New → Web Service** and enter the following values. Use the repository root, Python runtime and Free instance.
+
+| Setting | Value |
+| --- | --- |
+| Python | `3.14.10` |
+| Build command | `bash build.sh` |
+| Start command | `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 2` |
+| Health check path | `/health/` |
+
+The Blueprint prompts for the three secrets. For manual deployment, set the same variables in **Environment**. Generate a fresh signing key locally using `python -c 'import secrets; print(secrets.token_urlsafe(64))'` in a private terminal. Copy the result directly to Render and keep it stable across releases.
+
+| Variable | Render configuration |
+| --- | --- |
+| `SECRET_KEY` | Required. Unique random value of at least 50 characters. |
+| `DATABASE_URL` | Required. Pooled Neon URL. |
+| `DIRECT_DATABASE_URL` | Required at build time. Direct Neon URL for migrations. |
+| `DEBUG` | `False`. Debug mode is rejected on Render or with PostgreSQL. |
+| `PYTHON_VERSION` | `3.14.10`. Also pinned in [.python-version](.python-version). |
+| `RENDER_EXTERNAL_HOSTNAME` | Supplied automatically by Render. Django includes it in the host and HTTPS origin lists. |
+| `ALLOWED_HOSTS` | Optional extra comma-separated hostnames, e.g. `app.example.org`. No wildcards, schemes or ports. Required for production outside Render if no Render hostname is set. |
+| `CSRF_TRUSTED_ORIGINS` | Optional extra comma-separated HTTPS origins, e.g. `https://app.example.org`. No paths or wildcards. |
+| `PORT` | Supplied by Render. Referenced by the start command. |
+
+Do not copy the local debug or localhost settings from `.env.example` into Render. The production configuration enables secure cookies, HTTPS redirects, a one-hour HSTS policy and stdout logging. Forwarded HTTPS headers are trusted only in the Render configuration. HSTS subdomain coverage and preload remain off. Review ownership and HTTPS support for every affected hostname before enabling either.
+
+### 3. Optional services
+
+**Profile pictures.** Without `CLOUDINARY_URL`, production hides file selection and rejects photo uploads. Other profile settings remain editable. To enable persistent storage, set the complete Cloudinary environment URL as a Render secret before building, then rebuild. The build installs [the optional SDK](requirements-cloudinary.txt). Uploaded avatars are re-encoded as JPEG, saved with authenticated delivery and served through the signed-in photo view. Existing local photos are not transferred. See [Cloudinary access controls](https://cloudinary.com/documentation/control_access_to_media).
+
+**Password recovery.** Production never prints recovery URLs. Without mail credentials the reset page explains that recovery is unavailable. To enable delivery, set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `DEFAULT_FROM_EMAIL` and `SMTP_PORT` for an authenticated STARTTLS provider. Port 2525 is the default. [Render Free blocks standard SMTP ports](https://render.com/articles/can-i-send-email-over-smtp-from-render). Verify sender authorization and actual delivery before relying on recovery. No mail or storage account is required to start the service.
+
+### 4. Build and verify
+
+[build.sh](build.sh) validates configuration, installs dependencies, runs Django deployment checks, collects compressed fingerprinted assets and applies committed migrations through the direct URL. It never runs makemigrations, creates administrators or seeds data. Because migrations run during the build, use backward-compatible schema changes and back up production data before schema releases. A failed deployment can leave successful migrations applied.
+
+After deployment, check `https://YOUR-SERVICE.onrender.com/health/` for HTTP 200 and `{"status":"ok"}`. Open the home page, inspect CSS and JavaScript responses, register a test account, sign out and back in, then verify a saved record. The health endpoint intentionally avoids database queries. Test optional mail and photo delivery separately.
+
+### 5. Optional demo data on Neon from Fedora
+
+Use a dedicated demo branch if possible. Run only after migrations have been applied on that branch. Use the pooled URI for the desired database. Confirm the branch and database before entering the URI. In Bash, run from the repository root with the virtual environment available. The subshell keeps these variables out of subsequent local sessions. The temporary signing key is only for these management commands.
 
 ```bash
-python manage.py check --deploy
-python manage.py migrate
-python manage.py collectstatic --noinput
+(
+  set -eu
+  source .venv/bin/activate
+  unset RENDER RENDER_EXTERNAL_HOSTNAME DIRECT_DATABASE_URL
+  export DEBUG=False ALLOWED_HOSTS=localhost
+  export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+  read -rsp "Neon pooled URL for the demo database: " DATABASE_URL
+  printf '\n'
+  export DATABASE_URL
+  python manage.py seed_demo --confirm-neon-demo
+  read -rp "Only if the demo was just created, type SET to choose its password: " answer
+  if [[ "$answer" == SET ]]; then
+    python manage.py changepassword demo@freelancehub.example
+  fi
+)
 ```
 
-5. Serve `staticfiles/` at `/static/` through the web server. Keep `media/` private. Run the WSGI entry point behind an HTTPS reverse proxy using a production server such as Gunicorn.
+If the demo email or username already exists, the seeder makes no changes. Press Enter at the password prompt in that case. Never reset an existing account without verifying ownership. The command is blocked on Render and requires explicit confirmation for remote use.
 
-```bash
-python -m pip install gunicorn
-gunicorn --bind 127.0.0.1:8000 config.wsgi:application
-```
+### References
 
-Verify sign-in, email delivery, asset loading and workspace isolation before enabling public traffic.
+[Render Python versions](https://render.com/docs/python-version) · [Blueprint settings](https://render.com/docs/blueprint-spec) · [Render-provided variables](https://render.com/docs/environment-variables) · [WhiteNoise for Django](https://whitenoise.readthedocs.io/en/stable/django.html)
 
 ## Known limitations
 
-- Profile settings can appear blank after signing in again even when the database contains the saved values.
 - Editors have access to all records in a shared workspace, including financial records.
 - Client threads are internal records. Reminders run on workspace page visits. There is no external messaging or background scheduler.
 - Payments are entered manually. The application does not process cards, file taxes or convert currencies.
-- SQLite is the configured database. Switching to PostgreSQL requires separate configuration and concurrency testing.
+- The health check verifies the web process only. Test real PostgreSQL access separately after deployment.
 
 ## Technical documentation
 

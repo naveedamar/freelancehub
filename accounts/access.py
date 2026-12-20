@@ -1,5 +1,6 @@
 from functools import wraps
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -35,12 +36,15 @@ def workspace(view):
 
 
 def context(request):
+    features = {"profile_uploads": settings.PROFILE_UPLOADS,
+                "password_reset_enabled": settings.PASSWORD_RESET_ENABLED,
+                "local_email": not settings.PRODUCTION}
     if not hasattr(request, "space"):
-        return {}
+        return features
     from notifications.services import reminders
     reminders(request.space, request.user)
     notices = request.user.notification_set.filter(workspace=request.space)
-    return {"space": request.space, "spaces": spaces(request.user),
+    return {**features, "space": request.space, "spaces": spaces(request.user),
             "unread": notices.filter(read=False).count(), "latest": notices[:4]}
 
 

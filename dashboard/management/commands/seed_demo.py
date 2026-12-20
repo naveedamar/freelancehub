@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from accounts.access import provision
@@ -14,14 +15,21 @@ from notifications.services import notify, reminders
 
 
 class Command(BaseCommand):
-    help = "Create an isolated, fictional local demo once."
+    help = "Create an isolated fictional demo once."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--confirm-neon-demo", action="store_true",
+                            help="Explicitly allow fictional data in the configured PostgreSQL database.")
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if not settings.DEBUG:
-            raise CommandError("Demo data is limited to local debug mode.")
+        if (settings.PRODUCTION or not settings.DEBUG) and not (
+            options["confirm_neon_demo"] and not settings.ON_RENDER
+            and settings.DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql"
+        ):
+            raise CommandError("Remote demo creation requires a local terminal and --confirm-neon-demo.")
         email = "demo@freelancehub.example"
-        if User.objects.filter(username__iexact=email).exists():
+        if User.objects.filter(Q(username__iexact=email) | Q(email__iexact=email)).exists():
             self.stdout.write("Demo address already exists. No changes made.")
             return
         user = User.objects.create_user(email, email=email, password=None,
@@ -68,4 +76,4 @@ class Command(BaseCommand):
         space.next_invoice = 16
         space.save()
         reminders(space, user)
-        self.stdout.write("Demo created. Set a local password with manage.py changepassword " + email)
+        self.stdout.write("Demo created. Set a password with manage.py changepassword " + email)

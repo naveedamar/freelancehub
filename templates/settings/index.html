@@ -6,7 +6,7 @@
 <h2>Profile</h2>
 {% include "components/fields.html" with form=identity %}
 <h2>Business, alerts and appearance</h2>
-<small>Photo · JPEG or PNG up to 2 MB. Defaults apply to new invoices.</small>
+<small>{% if profile_uploads %}Photo · JPEG or PNG up to 2 MB.{% else %}Photo uploads are unavailable on this service.{% endif %} Defaults apply to new invoices.</small>
 {% include "components/fields.html" with form=prefs %}
 {% include "components/actions.html" with submit="Save settings" %}
 </form>

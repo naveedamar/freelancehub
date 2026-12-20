@@ -8,7 +8,7 @@
 <input type="search" name="q" aria-label="Search projects" placeholder="Search projects…">
 </form>
 {% include "components/bell.html" %}
-<a href="/accounts/settings/" aria-label="Profile and settings" class="avatar">{% if user.profile.photo %}<img src="/accounts/photo/" alt="">{% else %}{{ user.first_name|first|upper|default:"U" }}{% endif %}</a>
+<a href="/accounts/settings/" aria-label="Profile and settings" class="avatar">{% if profile_uploads and user.profile.photo %}<img src="/accounts/photo/" alt="">{% else %}{{ user.first_name|first|upper|default:"U" }}{% endif %}</a>
 {% else %}
 <nav class="public"><a href="/">Home</a><a href="/#features">Features</a><a href="/#how">How It Works</a>
 </nav>

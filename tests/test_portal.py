@@ -9,7 +9,7 @@ from django.test import Client as Browser, TestCase, override_settings
 from django.utils import timezone
 
 from accounts.access import provision
-from accounts.models import Membership
+from accounts.models import Membership, Profile
 from billing.models import Invoice, Payment
 from clients.models import Client
 from messaging.models import Message
@@ -196,11 +196,36 @@ class Portal(TestCase):
     def test_persistence(self):
         invoice = self.invoice()
         self.client.post("/accounts/settings/", {"email": self.email, "first_name": "Alex", "business": "Maple Studio",
-                                                 "tax": "5.00", "currency": "PKR", "dark": "on"})
+                                                 "tax": "5.00", "currency": "PKR", "theme": "light"})
         self.client.post("/accounts/logout/")
         self.client.post("/accounts/login/", {"username": self.email, "password": self.password})
         self.assertContains(self.client.get("/accounts/settings/"), "Maple Studio")
-        self.assertContains(self.client.get(f"/billing/{invoice.pk}/"), 'class="dark"')
+        self.assertContains(self.client.get(f"/billing/{invoice.pk}/"), 'data-theme="light"')
+
+    def test_theme_preferences(self):
+        self.assertEqual(self.user.profile.theme, Profile.Theme.DARK)
+        self.assertContains(Browser().get("/"), 'data-theme="dark"')
+        for theme in Profile.Theme.values:
+            response = self.client.post("/accounts/theme/", {"theme": theme})
+            self.assertEqual(response.json(), {"theme": theme})
+            self.assertContains(self.client.get("/"), f'data-account-theme="{theme}"')
+            self.assertContains(self.client.get("/dashboard/"), f'data-account-theme="{theme}"')
+        self.assertEqual(self.client.post("/accounts/theme/", {"theme": "invalid"}).status_code, 400)
+        self.assertEqual(self.client.get("/accounts/theme/").status_code, 405)
+        browser = Browser(enforce_csrf_checks=True)
+        browser.force_login(self.user)
+        self.assertEqual(browser.post("/accounts/theme/", {"theme": "light"}).status_code, 403)
+        self.assertEqual(self.client.post("/accounts/settings/", {
+            "email": self.email, "first_name": "Alex", "currency": "PKR", "tax": 0,
+        }).status_code, 302)
+        self.client.logout()
+        self.assertEqual(self.client.post("/accounts/theme/", {"theme": "dark"}).status_code, 302)
+        self.assertTrue(self.client.login(username=self.email, password=self.password))
+        self.assertContains(self.client.get("/accounts/settings/"), 'data-account-theme="system"')
+        self.assertContains(self.client.get("/accounts/settings/"), '<option value="system" selected>')
+
+    def test_models_match_migrations(self):
+        call_command("makemigrations", check=True, dry_run=True, verbosity=0)
 
     @override_settings(DEBUG=True)
     def test_demo_repeatable(self):

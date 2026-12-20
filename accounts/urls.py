@@ -13,6 +13,7 @@ urlpatterns = [
     path("signup/", views.signup, name="signup"),
     path("login/", LoginView.as_view(authentication_form=Login), name="login"),
     path("settings/", views.settings, name="settings"),
+    path("theme/", views.theme, name="theme"),
     path("photo/", views.photo, name="photo"),
     path("switch/<int:pk>/", views.switch, name="switch"),
     path("team/", views.team, name="team"),

@@ -18,13 +18,13 @@
     <div><small>Issued {{ i.issue }}</small><strong>Due {{ i.due }}</strong>
       <p>{% if i.project %}{{ i.project }} · {% endif %}{{ i.currency }}</p></div>
   </div>
-  <table aria-label="Invoice items">
-    <thead><tr><th>Description</th><th>Quantity</th><th>Price</th><th>Amount</th></tr></thead>
-    <tbody>
+  <table role="table" aria-label="Invoice items">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Description</th><th role="columnheader" scope="col">Quantity</th><th role="columnheader" scope="col">Price</th><th role="columnheader" scope="col">Amount</th></tr></thead>
+    <tbody role="rowgroup">
       {% for line in i.invoiceitem_set.all %}
-      <tr>
-        <td data-label="Description">{{ line.description }}</td><td data-label="Quantity">{{ line.quantity }}</td>
-        <td data-label="Price">{{ line.unit_price }}</td><td data-label="Amount">{{ line.line_total }}</td>
+      <tr role="row">
+        <td role="cell" data-label="Description">{{ line.description }}</td><td role="cell" data-label="Quantity">{{ line.quantity }}</td>
+        <td role="cell" data-label="Price">{{ line.unit_price }}</td><td role="cell" data-label="Amount">{{ line.line_total }}</td>
       </tr>
       {% endfor %}
     </tbody>

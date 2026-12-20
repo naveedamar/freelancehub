@@ -38,14 +38,16 @@ if (navButton) {
     }
   });
   if (!isWorkspace && location.pathname === "/") {
+    const sectionLinks = [...nav.querySelectorAll('a[href^="/#"]')];
+    const homeLink = nav.querySelector('a[href="/"]');
     function highlightSection() {
-      for (const link of nav.querySelectorAll("a")) {
-        if (link.pathname === "/" && link.hash === location.hash) {
-          link.setAttribute("aria-current", link.hash ? "location" : "page");
-        } else {
-          link.removeAttribute("aria-current");
-        }
+      const current = sectionLinks.find(link => link.hash === location.hash);
+      for (const link of sectionLinks) {
+        if (link === current) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
       }
+      if (current) homeLink.removeAttribute("aria-current");
+      else homeLink.setAttribute("aria-current", "page");
     }
     highlightSection();
     window.addEventListener("hashchange", highlightSection);

@@ -46,14 +46,19 @@ class Signup(Identity, UserCreationForm):
 
 
 class Preferences(forms.ModelForm):
+    theme = forms.ChoiceField(label="Appearance", choices=Profile.Theme.choices, required=False,
+                              help_text="System default follows your device’s appearance.")
     photo = forms.FileField(required=False, widget=forms.FileInput(
         attrs={"accept": "image/jpeg,image/png"}))
 
     class Meta:
         model = Profile
         exclude = ["user"]
-        labels = {"business": "Business name", "tax": "Default tax rate (%)", "dark": "Dark mode"}
+        labels = {"business": "Business name", "tax": "Default tax rate (%)"}
         widgets = {"address": forms.Textarea(attrs={"rows": 2})}
+
+    def clean_theme(self):
+        return self.cleaned_data["theme"] or self.instance.theme
 
     def clean_photo(self):
         upload = self.files.get("photo")

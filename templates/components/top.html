@@ -8,9 +8,11 @@
         <input type="search" name="q" aria-label="Search projects" placeholder="Search projects">
       </form>
       {% include "components/bell.html" %}
+      {% include "components/theme_toggle.html" %}
       <a href="/accounts/settings/" aria-label="Profile and settings" class="avatar">{% if profile_uploads and user.profile.photo %}<img src="/accounts/photo/" alt="">{% else %}{{ user.first_name|first|upper|default:"U" }}{% endif %}</a>
     {% else %}
       {% include 'components/brand.html' %}
+      {% include "components/theme_toggle.html" %}
       <button type="button" class="icon menu" id="public-toggle" aria-controls="public-nav" aria-expanded="false" aria-label="Toggle navigation">{% include 'components/icon.html' with icon='menu' %}</button>
       <nav id="public-nav" aria-label="Main">
         <a href="/" {% if request.path == "/" %}aria-current="page"{% endif %}>Home</a>

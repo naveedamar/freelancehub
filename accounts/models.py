@@ -4,6 +4,11 @@ CURRENCIES = [(c, c) for c in ("PKR", "USD", "EUR", "GBP", "AED", "CAD", "AUD", 
 
 
 class Profile(models.Model):
+    class Theme(models.TextChoices):
+        LIGHT = "light", "Light"
+        DARK = "dark", "Dark"
+        SYSTEM = "system", "System default"
+
     user = models.OneToOneField("auth.User", on_delete=models.CASCADE)
     photo = models.ImageField(upload_to="avatars/", blank=True)
     business = models.CharField(max_length=120, blank=True)
@@ -14,7 +19,7 @@ class Profile(models.Model):
     invoice_alerts = models.BooleanField(default=True)
     task_alerts = models.BooleanField(default=True)
     message_alerts = models.BooleanField(default=True)
-    dark = models.BooleanField(default=False)
+    theme = models.CharField(max_length=6, choices=Theme, default=Theme.DARK)
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(

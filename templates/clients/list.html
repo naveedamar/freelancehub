@@ -16,22 +16,22 @@
 <option value="new" {% if request.GET.sort == 'new' %}selected{% endif %}>Newest</option></select>
 <button>Apply</button><a href="/clients/">Reset</a>
 </form>
-<table>
-<thead>
-<tr><th>Client</th><th>Company</th><th>Email</th><th>Status</th>
+<table role="table" aria-label="Clients">
+<thead role="rowgroup">
+<tr role="row"><th role="columnheader" scope="col">Client</th><th role="columnheader" scope="col">Company</th><th role="columnheader" scope="col">Email</th><th role="columnheader" scope="col">Status</th>
 </tr>
 </thead>
-<tbody>
+<tbody role="rowgroup">
 {% for c in page %}
-<tr>
-<td data-label="Client"><a href="{{ c.pk }}/">{{ c }}</a></td>
-<td data-label="Company">{{ c.company|default:"—" }}</td>
-<td data-label="Email">{{ c.email }}</td>
-<td data-label="Status">{% if c.archived %}<span class="badge archived">Archived</span>{% else %}<span class="badge active">Active</span>{% endif %}</td>
+<tr role="row">
+<td role="cell" data-label="Client"><a href="{{ c.pk }}/">{{ c }}</a></td>
+<td role="cell" data-label="Company">{{ c.company|default:"—" }}</td>
+<td role="cell" data-label="Email">{{ c.email }}</td>
+<td role="cell" data-label="Status">{% if c.archived %}<span class="badge archived">Archived</span>{% else %}<span class="badge active">Active</span>{% endif %}</td>
 </tr>
 {% empty %}
-<tr>
-<td colspan="4">No matches. Adjust filters or add a client.</td>
+<tr role="row">
+<td role="cell" colspan="4">No matches. Adjust filters or add a client.</td>
 </tr>
 {% endfor %}
 </tbody>

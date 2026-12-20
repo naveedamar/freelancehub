@@ -1,0 +1,10 @@
+{% if user.is_authenticated %}
+<form id="theme-form" action="{% url 'theme' %}" method="post">
+  {% csrf_token %}
+{% endif %}
+  <button id="theme-toggle" class="icon theme-toggle" type="button" aria-label="Dark mode" aria-pressed="true" hidden>
+    <span class="theme-sun">{% include "components/icon.html" with icon="sun" %}</span>
+    <span class="theme-moon">{% include "components/icon.html" with icon="moon" %}</span>
+  </button>
+  <span id="theme-message" role="status"></span>
+{% if user.is_authenticated %}</form>{% endif %}

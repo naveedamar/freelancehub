@@ -1,9 +1,10 @@
 from django.conf import settings as config
 from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
-from django.http import FileResponse, Http404, HttpResponseForbidden
+from django.http import FileResponse, Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -11,7 +12,7 @@ from config.media import UploadUnavailable
 
 from .access import provision, spaces, workspace
 from .forms import Identity, Preferences, Signup
-from .models import Membership
+from .models import Membership, Profile
 
 
 def signup(request):
@@ -54,6 +55,16 @@ def settings(request):
             return redirect("settings")
     return render(request, "settings/index.html", {"identity": identity, "prefs": prefs,
                                                    "members": request.space.membership_set.select_related("member")})
+
+
+@require_POST
+@login_required
+def theme(request):
+    appearance = request.POST.get("theme")
+    if appearance not in Profile.Theme.values:
+        return JsonResponse({"error": "Choose Light, Dark or System default."}, status=400)
+    Profile.objects.update_or_create(user=request.user, defaults={"theme": appearance})
+    return JsonResponse({"theme": appearance})
 
 
 @workspace

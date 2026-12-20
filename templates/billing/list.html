@@ -11,25 +11,25 @@
 {% endfor %}</select>
 <button>Search</button><a href="/billing/">Reset</a>
 </form>
-<table>
-<thead>
-<tr><th>Invoice</th><th>Client</th><th>Total</th><th>Balance</th><th>Due</th><th>Status</th>
+<table role="table" aria-label="Invoices">
+<thead role="rowgroup">
+<tr role="row"><th role="columnheader" scope="col">Invoice</th><th role="columnheader" scope="col">Client</th><th role="columnheader" scope="col">Total</th><th role="columnheader" scope="col">Balance</th><th role="columnheader" scope="col">Due</th><th role="columnheader" scope="col">Status</th>
 </tr>
 </thead>
-<tbody>
+<tbody role="rowgroup">
 {% for i in page %}
-<tr>
-<td data-label="Invoice"><a href="{{ i.pk }}/">{{ i }}</a></td>
-<td data-label="Client">{{ i.client }}</td>
-<td data-label="Total">{{ i.currency }} {{ i.total }}</td>
-<td data-label="Balance">{{ i.currency }} {{ i.balance }}</td>
-<td data-label="Due">{{ i.due }}</td>
-<td data-label="Status">
+<tr role="row">
+<td role="cell" data-label="Invoice"><a href="{{ i.pk }}/">{{ i }}</a></td>
+<td role="cell" data-label="Client">{{ i.client }}</td>
+<td role="cell" data-label="Total">{{ i.currency }} {{ i.total }}</td>
+<td role="cell" data-label="Balance">{{ i.currency }} {{ i.balance }}</td>
+<td role="cell" data-label="Due">{{ i.due }}</td>
+<td role="cell" data-label="Status">
 {% include "components/badge.html" with status=i.status %}</td>
 </tr>
 {% empty %}
-<tr>
-<td colspan="6">No matching invoices.</td>
+<tr role="row">
+<td role="cell" colspan="6">No matching invoices.</td>
 </tr>
 {% endfor %}
 </tbody>

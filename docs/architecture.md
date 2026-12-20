@@ -1,28 +1,38 @@
 # Architecture
+
 ```mermaid
 flowchart LR
-  B[Browser HTML CSS JS] --> M[Session authentication and CSRF]
+  B[Browser] --> M[Django sessions and CSRF]
   M --> U[URL resolver]
   U --> V[Workspace-scoped views]
   V --> F[Forms and inline formsets]
   F --> O[Django ORM]
   V --> O
-  O -->|Local| DB[(SQLite)]
-  O -->|Production| P[Neon pooler] --> PG[(PostgreSQL)]
+  O -->|Development| DB[(SQLite)]
+  O -->|Hosted requests| P[Neon pooler] --> PG[(PostgreSQL)]
   Build[Render build migrations] -->|Direct TLS| PG
   B --> W[WhiteNoise static assets]
-  V --> T[Shared templates]
+  V --> T[Django templates]
   T --> B
   V --> N[Notification service]
   N --> O
-  A[Password recovery] -->|Local| E[Console mailer]
-  A -->|Hosted when configured| SMTP[STARTTLS mail provider]
+  U --> A[Password recovery]
+  A -->|Development| E[Console mailer]
+  A -->|Production with SMTP configured| SMTP[STARTTLS mail provider]
 ```
 
-Each app owns routes and views. Business forms restrict related records before validation. The workspace decorator checks active membership against the session on each protected request. Settings switches only to available workspaces. Owners can add registered editors directly. There is no invitation email. An editor sees all workspace records. Profile and notification preferences belong to the signed-in person.
+## Workspace access
 
-Board moves post a target column and optional insertion anchor. Reindex the target list inside a transaction. Empty positions in the old list do not change ordering. Drag waits for confirmation before refreshing. Ordinary forms support keyboard moves. All-project ordering is shared, so moving up or down in a filtered view may cross a hidden task.
+Django apps own their routes, views, forms and models. The [workspace decorator](../accounts/access.py) verifies that the signed-in user has an active membership in the workspace selected in the session. Views scope record lookups to that workspace, and forms restrict related records before validation. Settings lists workspaces with active memberships and allows switching between them. Owners can add registered editors directly. Editors can access every record in a shared workspace, including finances. Adding an editor does not send an invitation email.
 
-The notification context runs reminders when rendering workspace pages. It checks unpaid overdue invoices and open project or task deadlines from today through day three. Event keys include record and date. Payment and message events use record IDs. Task updates use the saved timestamp. Each eligible active member receives an event once. New internal message alerts exclude the author. Existing notifications remain history after a status change. There is no background worker.
+## Board ordering and notifications
 
-Profile uploads are limited by size, decoded as JPEG or PNG, reduced to a thumbnail and re-encoded. Only the authenticated profile photo route reads private files. Replacing a photo can leave a previous file in private storage. Local photos use private filesystem storage. Hosted uploads are disabled unless Cloudinary is configured. In that case the server stores authenticated assets and retrieves them through a signed provider request. See the [deployment guide](../README.md).
+[Board moves](../projects/views.py) submit a target column and, depending on the control, an insertion anchor or a direction. The server locks the workspace row on PostgreSQL and reindexes the destination column in a transaction. Gaps in the old column do not affect ordering. The drag client refreshes after the server confirms the move. Standard form controls also support keyboard moves. Because ordering spans the workspace, moving up or down in a filtered board may cross a hidden task.
+
+The [notification service](../notifications/services.py) adds reminders for the signed-in user on workspace page visits. Overdue reminders cover invoices with an outstanding balance. Upcoming reminders cover incomplete projects and tasks due from today through the next three days. Reminder keys include the record and date. Payment and message event keys use record IDs, and task event keys use the saved timestamp. Event keys prevent duplicate notifications per workspace and recipient. Events respect the applicable alert preferences, and new message alerts exclude the author. Notifications remain in history after the underlying status changes. The application has no background notification worker.
+
+## Appearance and profile photos
+
+The [base template](../templates/base.html) supplies the account's appearance preference to the [theme script](../static/js/theme.js). Settings stores the preference in the user's profile. The signed-in navigation toggle updates the same field through an authenticated, CSRF-protected POST. The browser resolves System default through its color scheme preference. See the [design system](design-system.md) for theme tokens and layout rules.
+
+The profile form accepts JPEG and PNG files up to 2 MB and checks their decoded dimensions. It re-encodes uploads as JPEG thumbnails. The signed-in photo route serves the current user's photo. Development uses private filesystem storage. When Cloudinary is configured, hosted uploads are stored as authenticated assets and retrieved through signed provider requests. Uploads are unavailable in production without Cloudinary. Replacing an avatar can leave its previous file in storage. See the [deployment guide](../README.md) for provider configuration.

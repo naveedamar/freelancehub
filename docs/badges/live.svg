@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="144" height="30" viewBox="0 0 144 30" role="img" aria-label="Live website">
-  <rect width="144" height="30" rx="6" fill="#1D4ED8"/>
+  <rect width="144" height="30" rx="6" fill="#4F46E5"/>
   <circle cx="16" cy="15" r="5" fill="#86EFAC"/>
   <text x="29" y="20" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="white">Live website</text>
   <path d="M120 19l9-9m-8 0h8v8" stroke="white" stroke-width="1.8" fill="none"/>

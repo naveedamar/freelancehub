@@ -2,21 +2,22 @@
 
 FreelanceHub is a web application for freelancers and small teams. It connects client records, project work, invoices and payments in one workspace.
 
-## Live Demo & Design
+## Live demo and design
 
 [![Live Website](docs/badges/live.svg)](https://freelancehub-bghs.onrender.com/)
-[![Figma Design](docs/badges/figma.svg)](https://www.figma.com/design/zmykEhELsjorSF01zHU34Y/HCI_Project?node-id=0-1)
+[![Figma design reference](docs/badges/figma.svg)](https://www.figma.com/design/zmykEhELsjorSF01zHU34Y/HCI_Project?node-id=0-1)
 
-**Status** · Deployed on Render with Neon PostgreSQL. The first visit after a period of inactivity may take a moment while the service starts.
+This repository includes a Render deployment configuration for Neon PostgreSQL. On [Render's free plan](https://render.com/docs/free), the first request after inactivity can be slower while the service starts. The Figma design is a reference for the interface.
 
 ## Features
 
-- **Accounts and teams** — Email sign-in, password recovery, personal workspaces and owner-managed editor access.
+- **Accounts and teams** — Email sign-in, personal workspaces, owner-managed editor access and optional email recovery in production.
 - **Dashboard** — Upcoming deadlines, project progress, recent activity and payment summaries grouped by currency.
 - **Clients** — Search, filter, archive and review related projects, invoices, payments and communication.
 - **Projects** — Track deadlines and priorities, assign tasks and reorder cards using drag-and-drop or keyboard controls.
 - **Billing** — Build multi-item invoices, preview tax, record partial payments and print or save invoices as PDFs from the browser.
 - **Communication** — Record internal notes by client, track read status and review in-app reminders.
+- **Appearance** — Dark mode by default for new users and visitors, with a sun/moon toggle and Light, Dark or System default in account settings.
 
 ## Technology stack
 
@@ -27,11 +28,11 @@ FreelanceHub is a web application for freelancers and small teams. It connects c
 | Local development | SQLite and Django’s development server |
 | Production database | Neon PostgreSQL with Psycopg |
 | Hosting | Render with Gunicorn as the WSGI server |
-| Static assets | WhiteNoise with compression and fingerprinted filenames |
+| Static assets | WhiteNoise with compressed, fingerprinted filenames in production |
 
 ## Local setup
 
-From the repository root on Fedora, install the system tools and create a virtual environment. Skip environment creation if you already have a working `.venv`.
+Use Python 3.12 or later. The deployment version is pinned in [.python-version](.python-version). The following example installs the system tools on Fedora and creates a virtual environment from the repository root.
 
 ```bash
 sudo dnf install -y git python3 python3-pip
@@ -51,7 +52,7 @@ source .env
 set +a
 ```
 
-Leave both database URLs empty for local SQLite. The development defaults allow localhost, create an ignored local signing key, store photos in `media/` and print recovery links only in the server terminal. The previous `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` and `DJANGO_ALLOWED_HOSTS` names still work if their unprefixed equivalents are absent. Keep credentials, media, recovery links and database files private.
+Leave both database URLs empty for local SQLite. The development defaults allow localhost, create an ignored local signing key and store photos in `media/`. The `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` and `DJANGO_ALLOWED_HOSTS` aliases work when their unprefixed equivalents are absent. Keep credentials, media and database files private.
 
 ### Initialize and run
 
@@ -61,7 +62,7 @@ python manage.py migrate
 python manage.py runserver 127.0.0.1:8000
 ```
 
-Open [FreelanceHub locally](http://127.0.0.1:8000/) and choose **Get Started**. The development email backend prints password reset links in the server terminal. Keep that output private.
+Open [FreelanceHub locally](http://127.0.0.1:8000/) and choose **Get Started**. For local password recovery, **Forgot password?** uses Django's console mail backend. The recovery link appears in the server terminal for eligible accounts. Keep the link and console output private.
 
 ### Optional demo workspace
 
@@ -69,10 +70,9 @@ Run these commands against a development database only.
 
 ```bash
 python manage.py seed_demo
-python manage.py changepassword demo@freelancehub.example
 ```
 
-Set a password interactively for the newly created demo user, then sign in with `demo@freelancehub.example`. The command creates 10 fictional clients, 12 projects, 36 tasks and 15 PKR invoices with sample payments and messages. If the address already exists, the seeder leaves it untouched. Do not reset an existing account you do not control.
+The seeder creates 10 fictional clients, 12 projects, 36 tasks and 15 PKR invoices with sample payments and messages. It leaves an existing demo email or username untouched. If the command reports that it created the demo account, set its initial password interactively with `python manage.py changepassword demo@freelancehub.example`, then sign in with that address.
 
 ## Testing
 
@@ -89,7 +89,7 @@ node tests/money.js
 python -m tests.compare_money
 ```
 
-The browser suite requires Playwright and a Chromium installation.
+The optional browser suite covers responsive navigation, theme selection and invoice workflows. It requires Playwright, Chromium and permission to start a local test server. The default SQLite suite does not exercise PostgreSQL row locking.
 
 ```bash
 python -m pip install playwright
@@ -105,14 +105,14 @@ The [Blueprint](render.yaml) creates one free Python web service. It does not pr
 
 1. Create a free Neon project in a region near the intended Render service. Choose the branch, database and role for this application. Use an empty database for the first deployment.
 2. In **Connect**, enable connection pooling and copy the full PostgreSQL URI into the Render secret `DATABASE_URL`. Its first hostname component ends in `-pooler`.
-3. Turn pooling off and copy the direct URI for the same endpoint and database into `DIRECT_DATABASE_URL`. Preserve the URL encoding and SSL parameters. See [Neon connection guidance](https://neon.com/docs/guides/fly).
+3. Turn pooling off and copy the direct URI for the same endpoint and database into `DIRECT_DATABASE_URL`. Preserve URL encoding and SSL parameters. See [Neon connection pooling](https://neon.com/docs/connect/connection-pooling).
 4. Use a role with permission to create and alter the application's tables for migrations. Do not put either URI in Git, the Blueprint, a command line or screenshots.
 
-Normal requests use the pooled URL with no persistent Django connections, server-side cursors or prepared statements. TLS is required. The migration command selects the direct connection. A missing or mismatched URL stops deployment. PostgreSQL never imports the local SQLite database.
+Normal requests use the pooled URL. Persistent Django connections, server-side cursors and Psycopg automatic statement preparation are disabled. Both connections require TLS. The build validates that both URLs target the same endpoint and database, then runs migrations through the direct connection. Migrations create and update the PostgreSQL schema independently of the local SQLite database.
 
 ### 2. Configure the service
 
-Once the reviewed changes are on GitHub, connect the repository to Render. Choose **New → Blueprint** and select `render.yaml`, or **New → Web Service** and enter the following values. Use the repository root, Python runtime and Free instance.
+Connect the GitHub repository to Render. Choose **New → Blueprint** and select `render.yaml`, or **New → Web Service** and enter the following values. Use the repository root, Python runtime and Free instance.
 
 | Setting | Value |
 | --- | --- |
@@ -141,17 +141,17 @@ Do not copy the local debug or localhost settings from `.env.example` into Rende
 
 **Profile pictures.** Without `CLOUDINARY_URL`, production hides file selection and rejects photo uploads. Other profile settings remain editable. To enable persistent storage, set the complete Cloudinary environment URL as a Render secret before building, then rebuild. The build installs [the optional SDK](requirements-cloudinary.txt). Uploaded avatars are re-encoded as JPEG, saved with authenticated delivery and served through the signed-in photo view. Existing local photos are not transferred. See [Cloudinary access controls](https://cloudinary.com/documentation/control_access_to_media).
 
-**Password recovery.** Production never prints recovery URLs. Without mail credentials the reset page explains that recovery is unavailable. To enable delivery, set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `DEFAULT_FROM_EMAIL` and `SMTP_PORT` for an authenticated STARTTLS provider. Port 2525 is the default. [Render Free blocks standard SMTP ports](https://render.com/articles/can-i-send-email-over-smtp-from-render). Verify sender authorization and actual delivery before relying on recovery. No mail or storage account is required to start the service.
+**Password recovery.** Production uses SMTP with STARTTLS and keeps reset links out of application logs. Set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` and `DEFAULT_FROM_EMAIL` to enable recovery. Set `SMTP_PORT` if the provider uses a port other than the default, 2525. Render Free blocks outbound SMTP on ports 25, 465 and 587. Verify sender authorization and delivery before relying on recovery. Without the required SMTP settings, the recovery page explains that email recovery is unavailable. See [Render's SMTP port rules](https://render.com/articles/can-i-send-email-over-smtp-from-render).
 
 ### 4. Build and verify
 
 [build.sh](build.sh) validates configuration, installs dependencies, runs Django deployment checks, collects compressed fingerprinted assets and applies committed migrations through the direct URL. It never runs makemigrations, creates administrators or seeds data. Because migrations run during the build, use backward-compatible schema changes and back up production data before schema releases. A failed deployment can leave successful migrations applied.
 
-After deployment, check the [live health endpoint](https://freelancehub-bghs.onrender.com/health/) for HTTP 200 and `{"status":"ok"}`. Open the home page, inspect CSS and JavaScript responses, register a test account, sign out and back in, then verify a saved record. The health endpoint intentionally avoids database queries. Test optional mail and photo delivery separately.
+After deployment, check `/health/` on the service for HTTP 200 and `{"status":"ok"}`. The health route avoids database queries. To check the application, open the home page and verify static assets load. Register a test account on a deployment you control, sign out and back in, then verify a saved record. Check mail and photo delivery separately when those services are enabled.
 
 ### 5. Optional demo data on Neon from Fedora
 
-Use a dedicated demo branch if possible. Run only after migrations have been applied on that branch. Use the pooled URI for the desired database. Confirm the branch and database before entering the URI. In Bash, run from the repository root with the virtual environment available. The subshell keeps these variables out of subsequent local sessions. The temporary signing key is only for these management commands.
+Use a dedicated Neon demo branch with migrations already applied. Run the following Bash commands from the repository root and enter the pooled URI after verifying the target branch and database. The subshell scopes the database URL and signing key to these management commands.
 
 ```bash
 (
@@ -186,7 +186,7 @@ If the demo email or username already exists, the seeder makes no changes. Press
 
 ## Technical documentation
 
-[Architecture](docs/architecture.md) · [Database and financial rules](docs/database.md) · [User flows](docs/user-flow.md) · [Interface conventions](docs/design-system.md)
+[Architecture](docs/architecture.md) · [Database and financial rules](docs/database.md) · [User flows](docs/user-flow.md) · [Design system](docs/design-system.md)
 
 ## License
 

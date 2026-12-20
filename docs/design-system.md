@@ -1,14 +1,40 @@
-# Interface conventions
+# Design system
 
-Use a white navigation rail, blue selection state, compact top bar and light canvas. Keep tables aligned and use visible text with each status color. The inbox switches from two panes to one conversation at a time on narrow screens.
+FreelanceHub uses a dark navy palette by default for visitors and new accounts. Light mode uses the same layouts, controls and status labels. The public and workspace navigation bars include a sun/moon toggle. Signed-in users can choose **Light**, **Dark** or **System default** under **Settings → Business and preferences → Appearance**.
 
-The source of truth is [app.css](../static/css/app.css). Shared controls include [form fields](../templates/components/fields.html). Reuse the existing controls and check both themes when adding a screen.
+The [theme script](../static/js/theme.js) resolves the appearance before the stylesheet loads. Visitors' preferences are stored in the browser. The saved profile preference takes precedence after sign-in and is copied to browser storage. System default follows the device's color scheme, including changes while the page is open.
 
-| Element | Convention |
-| --- | --- |
-| Typography | Inter with system sans-serif fallback, 16px body and 14px metadata |
-| Surfaces | Light background #F8FAFC, white panels, #E2E8F0 borders and 10px panel corners |
-| Text | #0F172A primary and #475569 secondary in light mode |
-| Primary action | #2563EB with #1D4ED8 hover |
-| Invoice status | Paid in green, pending in amber and overdue in red, each with a text label |
-| Interaction | Visible keyboard focus, minimum 44px button height, reduced-motion support and keyboard alternatives to dragging |
+## Color
+
+The shared tokens are defined in [app.css](../static/css/app.css). The light palette overrides the dark defaults on the document root.
+
+| Role | CSS token | Dark | Light |
+| --- | --- | --- | --- |
+| Canvas | `--bg` | `#0B1120` | `#F8FAFC` |
+| Navigation | `--sidebar` | `#111827` | `#FFFFFF` |
+| Cards and forms | `--surface` | `#162033` | `#FFFFFF` |
+| Dialogs and popovers | `--elevated` | `#1E293B` | `#FFFFFF` |
+| Indigo accent | `--primary` | `#6366F1` | `#4F46E5` |
+| Primary action | `--action` | `#4F46E5` | `#4F46E5` |
+| Primary action hover | `--action-hover` | `#4338CA` | `#4338CA` |
+| Primary text | `--text` | `#F1F5F9` | `#0F172A` |
+| Secondary text | `--secondary` | `#94A3B8` | `#475569` |
+| Border | `--border` | `#2D3748` | `#E2E8F0` |
+| Success | `--success` | `#34D399` | `#15803D` |
+| Warning | `--warning` | `#FBBF24` | `#B45309` |
+| Error | `--error` | `#F87171` | `#B91C1C` |
+| Keyboard focus | `--focus` | `#A5B4FC` | `#4F46E5` |
+
+Paid, Pending and Overdue invoice badges pair color with visible text. Links and focus rings have dedicated colors for each theme.
+
+## Typography and spacing
+
+The font stack starts with Inter and falls back to installed system sans-serif fonts. The root size is 16 px with a 1.5 line height. Workspace content uses 15 px, and standard metadata uses 14 px. Page headings scale from 24 to 30 px. Panel corners have a 12 px radius and form controls an 8 px radius.
+
+Page gutters start at 32 px and shrink to 16 px on narrow screens. Panel padding starts at 24 px and shrinks to 16 px. Standard buttons and text inputs are at least 44 px high. [Shared form fields](../templates/components/fields.html) retain visible labels and include an inline password visibility toggle for password inputs.
+
+## Responsive and accessible behavior
+
+At 960 px and below, the public navigation and workspace sidebar collapse behind menu controls. At 720 px and below, tables display as labeled cards, the board stacks its columns and the inbox shows either the conversation list or the selected thread. Signup name fields stack at 540 px and below.
+
+The interface includes a skip link, visible keyboard focus and button controls as an alternative to dragging board cards. Color and border transitions use a 150 ms duration and are disabled when reduced motion is requested. Printed invoices use a white background and dark text in either theme, with workspace navigation and payment controls hidden.

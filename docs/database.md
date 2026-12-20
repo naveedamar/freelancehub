@@ -1,11 +1,11 @@
-# Relational design
+# Database and financial rules
 
-Django supplies integer identities, User, sessions and the message-reader join table. The initial migrations are in each model app. All times use timezone-aware Django dates. Financial due dates use the Karachi calendar date.
+Django supplies the user and session models, integer primary keys and the message-reader join table. Each model app contains its migrations. Datetime fields are timezone-aware. Due dates are calendar dates, and the application evaluates them using the Asia/Karachi time zone.
 
 ```mermaid
 erDiagram
-    USER ||--|| PROFILE : has
-    USER ||--|| WORKSPACE : owns
+    USER ||--o| PROFILE : has
+    USER ||--o| WORKSPACE : owns
     USER ||--o{ MEMBERSHIP : joins
     WORKSPACE ||--|{ MEMBERSHIP : grants
     WORKSPACE ||--o{ CLIENT : contains
@@ -29,19 +29,23 @@ erDiagram
 
 | Entity | Key data and integrity |
 |---|---|
-| User, Profile | Normalized email doubles as unique username. One profile contains business data, avatar, tax, currency, alert flags and theme. |
+| User, Profile | The application normalizes email and uses it as the unique username. The profile stores business data, avatar, invoice defaults, alert flags and appearance. |
 | Workspace, Membership | One personal space per owner. Unique space/member pair. Active editors can work across modules. Revocation retains history. |
 | Client | Workspace and name index, company, email, phone, address, notes, archive flag and timestamps. |
 | Project | Client and workspace checked in forms, nonnegative budget, ordered dates, priority, status, archive flag and timestamps. |
-| Task | Project scopes access. Optional member, title, detail, due, priority, status, position and timestamps. Board index on project, status and position. Primary key breaks ties. |
+| Task | Access is scoped through the project. Each task has an optional assignee, title, description, due date, priority, status, position and timestamps. The board index covers project, status and position. The primary key breaks ordering ties. |
 | Invoice | Client, optional matching project, currency, notes, issue and due dates, tax rate and stored subtotal, tax and total. Workspace and number form a unique pair. |
-| InvoiceItem | Description, strictly positive quantity, nonnegative price. Compute line total from the two values. |
+| InvoiceItem | Description, strictly positive quantity and nonnegative unit price. The line total is derived from quantity and unit price. |
 | Payment | Protected invoice, positive amount, date, method, notes, globally unique submission token and unique nonblank reference per invoice. |
-| Conversation, Message | One thread per client. Store sender, body and timestamp once. Reader membership is many-to-many. |
+| Conversation, Message | At most one thread per client. Each message stores its sender, body and timestamp. Readers are associated through a many-to-many relation. |
 | Notification | Recipient, workspace, kind, title, message, internal path, read flag and time. Unique event per workspace and recipient. |
+
+New profiles default to Dark. The [appearance migration](../accounts/migrations/0002_profile_theme.py) maps existing dark-mode flags to Light or Dark. System default is stored as a preference and resolved by the browser.
 
 ## Financial invariants
 
-Two-decimal quantities and prices use round-half-up per line. Sum rounded lines, apply percent, round tax once, then add. For 1.50 × 2.01 the line is 3.02. At 10% tax the total is 3.32. A 1.00 payment leaves 2.32. Zero balance is Paid even after the due date. A positive balance is Overdue only after that date. Status and balance are derived to avoid stale stored values.
+The [billing calculations](../billing/money.py) multiply two-decimal quantities and unit prices and round each line half up to two decimals. The subtotal is the sum of rounded lines. Tax is calculated from the subtotal and rounded once before addition. A quantity of 1.50 at 2.01 produces a line total of 3.02, or 3.32 with 10% tax. A payment of 1.00 leaves 2.32 outstanding. A zero balance is Paid even after the due date. A positive balance is Pending through the due date and Overdue after it. The application derives balance and status from invoice and payment data.
 
-The builder locks the workspace counter and stores validated lines and totals in one transaction. Payment recording locks the invoice and checks its current balance. SQLite uses immediate transactions because row locks are unavailable. Production uses PostgreSQL over TLS with the Neon pooler for requests and the direct endpoint for migrations. PostgreSQL concurrency still needs live verification. Payment history locks invoice edits. Protected foreign keys block deletion of linked clients and projects. Workspace consistency across different tables depends on the application forms and scoped lookups. Direct ORM imports must enforce the same relationships.
+On PostgreSQL, the [billing views](../billing/views.py) lock the workspace row while allocating an invoice number and save the number, line items and totals within a transaction. Payment recording locks the invoice row and validates against its current balance. SQLite uses immediate transactions because it does not offer row-level locking. Hosted requests use the Neon pooler over TLS, and migrations use the direct database endpoint. The default SQLite tests do not exercise PostgreSQL row locks.
+
+An invoice with a recorded payment can no longer be edited. Protected foreign keys prevent deletion of clients and projects that have dependent records. Cross-workspace relationship checks live in application forms and scoped lookups, so those checks do not automatically apply to direct ORM writes.

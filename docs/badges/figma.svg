@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="30" viewBox="0 0 154 30" role="img" aria-label="Figma design">
+  <rect width="154" height="30" rx="6" fill="#0F172A"/>
+  <g fill="none" stroke="white" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M9 21l2-6 9-9 4 4-9 9zM17 9l4 4M130 19l9-9m-8 0h8v8"/>
+  </g>
+  <text x="33" y="20" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="white">Figma design</text>
+</svg>

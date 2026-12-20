@@ -2,6 +2,13 @@
 
 FreelanceHub is a web application for freelancers and small teams. It connects client records, project work, invoices and payments in one workspace.
 
+## Live Demo & Design
+
+[![Live Website](docs/badges/live.svg)](https://freelancehub-bghs.onrender.com/)
+[![Figma Design](docs/badges/figma.svg)](https://www.figma.com/design/zmykEhELsjorSF01zHU34Y/HCI_Project?node-id=0-1)
+
+**Status** · Deployed on Render with Neon PostgreSQL. The first visit after a period of inactivity may take a moment while the service starts.
+
 ## Features
 
 - **Accounts and teams** — Email sign-in, password recovery, personal workspaces and owner-managed editor access.
@@ -11,9 +18,16 @@ FreelanceHub is a web application for freelancers and small teams. It connects c
 - **Billing** — Build multi-item invoices, preview tax, record partial payments and print or save invoices as PDFs from the browser.
 - **Communication** — Record internal notes by client, track read status and review in-app reminders.
 
-## Technology
+## Technology stack
 
-Python, Django 6.1, Django ORM and Forms, SQLite, Pillow, server-rendered HTML, CSS and vanilla JavaScript. Production uses Gunicorn, WhiteNoise and Neon PostgreSQL. No frontend build step is required.
+| Layer | Technology |
+| --- | --- |
+| Application | Python, Django 6.1, Django ORM and Forms, Pillow |
+| Frontend | Django templates, HTML, CSS and vanilla JavaScript |
+| Local development | SQLite and Django’s development server |
+| Production database | Neon PostgreSQL with Psycopg |
+| Hosting | Render with Gunicorn as the WSGI server |
+| Static assets | WhiteNoise with compression and fingerprinted filenames |
 
 ## Local setup
 
@@ -133,7 +147,7 @@ Do not copy the local debug or localhost settings from `.env.example` into Rende
 
 [build.sh](build.sh) validates configuration, installs dependencies, runs Django deployment checks, collects compressed fingerprinted assets and applies committed migrations through the direct URL. It never runs makemigrations, creates administrators or seeds data. Because migrations run during the build, use backward-compatible schema changes and back up production data before schema releases. A failed deployment can leave successful migrations applied.
 
-After deployment, check `https://YOUR-SERVICE.onrender.com/health/` for HTTP 200 and `{"status":"ok"}`. Open the home page, inspect CSS and JavaScript responses, register a test account, sign out and back in, then verify a saved record. The health endpoint intentionally avoids database queries. Test optional mail and photo delivery separately.
+After deployment, check the [live health endpoint](https://freelancehub-bghs.onrender.com/health/) for HTTP 200 and `{"status":"ok"}`. Open the home page, inspect CSS and JavaScript responses, register a test account, sign out and back in, then verify a saved record. The health endpoint intentionally avoids database queries. Test optional mail and photo delivery separately.
 
 ### 5. Optional demo data on Neon from Fedora
 

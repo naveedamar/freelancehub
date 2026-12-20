@@ -2,6 +2,8 @@
 
 Django supplies the user and session models, integer primary keys and the message-reader join table. Each model app contains its migrations. Datetime fields are timezone-aware. Due dates are calendar dates, and the application evaluates them using the Asia/Karachi time zone.
 
+Django uses the `en-gb` locale with [display formats](../config/formats/en_GB/formats.py) for **DD/MM/YYYY** dates. Calendar fields remain typed dates in the ORM and database. Native form submissions and machine-readable date strings use ISO 8601 (`YYYY-MM-DD`). The server also accepts `DD/MM/YYYY` for text entry when a browser does not provide a date picker. Sorting, validation, overdue checks and payment calculations operate on dates. Reminder event keys retain their ISO dates, and the UI formats reminder dates at render time.
+
 ```mermaid
 erDiagram
     USER ||--o| PROFILE : has

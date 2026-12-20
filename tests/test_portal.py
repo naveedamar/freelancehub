@@ -1,5 +1,6 @@
-from datetime import timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from unittest.mock import patch
 from uuid import uuid4
 
 from django.contrib.auth.models import User
@@ -133,6 +134,94 @@ class Portal(TestCase):
         self.client.post(f"/clients/{self.contact.pk}/change/", {"action": "delete"})
         self.assertTrue(Client.objects.filter(pk=self.contact.pk).exists())
         self.assertEqual(self.client.get(f"/billing/{invoice.pk}/edit/").status_code, 302)
+
+    @patch("django.utils.timezone.now", return_value=datetime(2028, 3, 3, 20, 30, tzinfo=UTC))
+    def test_date_display_and_native_fields(self, _now):
+        self.client = Browser()
+        self.client.force_login(self.user)
+        project = self.space.project_set.create(
+            client=self.contact, name="Website", start=date(2028, 2, 29), deadline=date(2028, 3, 5))
+        project.task_set.create(title="Review", due=date(2028, 3, 4))
+        self.client.post(f"/messages/{self.contact.pk}/", {"body": "Scope agreed"})
+        self.assertEqual(self.client.post("/billing/new/", dict(
+            self.invoice_data(), issue="2028-02-29", due="2028-03-04")).status_code, 302)
+        invoice = self.space.invoice_set.get()
+        detail_url = f"/billing/{invoice.pk}/"
+        self.assertEqual(self.client.post(detail_url + "pay/", {
+            "amount": "10.50", "date": "2028-03-04", "method": "Cash", "token": uuid4(),
+        }).status_code, 302)
+        self.assertEqual(invoice.balance, Decimal("99.50"))
+        self.assertEqual(invoice.status, "Pending")
+
+        pages = {
+            "/dashboard/": ["05/03/2028", "04/03/2028"],
+            "/projects/": ["05/03/2028"],
+            f"/projects/{project.pk}/": ["29/02/2028", "05/03/2028", "04/03/2028"],
+            "/projects/board/": ["04/03/2028"],
+            "/billing/": ["04/03/2028"],
+            detail_url: ["Issued 29/02/2028", "Due 04/03/2028"],
+            "/billing/payments/": ["04/03/2028"],
+            f"/messages/{self.contact.pk}/": ["04/03/2028, 01:30"],
+            "/notifications/": ["04/03/2028, 01:30", "Review · 04/03/2028", "Website · 05/03/2028"],
+        }
+        for url, dates in pages.items():
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                main = response.content.decode().split('<main id="main"', 1)[1]
+                for display_date in dates:
+                    self.assertIn(display_date, main)
+
+        reminder = Notification.objects.get(event__startswith="due-")
+        self.assertEqual(reminder.message, "Review · 2028-03-04")
+        self.assertTrue(reminder.event.endswith("-2028-03-04"))
+        self.assertNotContains(self.client.get("/notifications/"), "Review · 2028-03-04")
+        self.assertContains(self.client.get("/dashboard/"), "<small>Review · 04/03/2028</small>")
+
+        edit = self.client.get(f"/projects/{project.pk}/edit/")
+        self.assertContains(edit, '<html lang="en-gb"')
+        self.assertContains(edit, 'type="date" name="start" value="2028-02-29"')
+        self.assertContains(edit, 'aria-describedby="id_start_helptext"')
+        self.assertContains(edit, "enter DD/MM/YYYY")
+
+    @patch("django.utils.timezone.now", return_value=datetime(2028, 3, 3, 20, 30, tzinfo=UTC))
+    def test_date_validation_sorting_and_filters(self, _now):
+        self.client = Browser()
+        self.client.force_login(self.user)
+        project_data = dict(self.project_data(), start="04/03/2028")
+        for invalid in ("03/31/2028", "31/02/2028", "2028-03-03"):
+            response = self.client.post("/projects/new/", dict(project_data, deadline=invalid))
+            self.assertIn("deadline", response.context["form"].errors)
+        self.assertEqual(self.client.post("/projects/new/", dict(project_data, deadline="01/04/2028")).status_code, 302)
+        april = Project.objects.get()
+        self.assertEqual(april.start, date(2028, 3, 4))
+        self.assertEqual(april.deadline, date(2028, 4, 1))
+        march = self.space.project_set.create(
+            client=self.contact, name="March project", start=april.start, deadline=date(2028, 3, 31))
+        self.assertEqual(list(self.client.get("/projects/").context["page"]), [march, april])
+        march.task_set.create(title="Late task", due=date(2028, 3, 3))
+        march.task_set.create(title="Due today", due=date(2028, 3, 4))
+        late = self.client.get("/projects/board/?late=1")
+        self.assertEqual([task.title for _, tasks in late.context["columns"] for task in tasks], ["Late task"])
+
+        invoice_data = dict(self.invoice_data(), issue="2028-02-29", due="2028-03-03")
+        invalid = self.client.post("/billing/new/", dict(invoice_data, due="2028-02-28"))
+        self.assertIn("due", invalid.context["form"].errors)
+        self.assertEqual(self.client.post("/billing/new/", invoice_data).status_code, 302)
+        invoice = self.space.invoice_set.get()
+        self.assertEqual(invoice.status, "Overdue")
+        self.assertEqual(list(self.client.get("/billing/?status=Overdue").context["page"]), [invoice])
+        for payment_date, status in (("2028-02-28", 200), ("2028-03-05", 200),
+                                     ("29/02/2028", 302), ("2028-03-04", 302)):
+            response = self.client.post(f"/billing/{invoice.pk}/pay/", {
+                "amount": "10", "date": payment_date, "method": "Cash", "token": uuid4(),
+            })
+            self.assertEqual(response.status_code, status)
+            if status == 200:
+                self.assertIn("date", response.context["form"].errors)
+        payments = list(self.client.get("/billing/payments/").context["page"])
+        self.assertEqual([payment.date for payment in payments], [date(2028, 3, 4), date(2028, 2, 29)])
+        self.assertEqual(invoice.balance, Decimal("90.00"))
 
     def test_bad_invoice(self):
         for field, value in [("items-0-quantity", "0"), ("items-0-unit_price", "-1"), ("tax_rate", "101"), ("items-TOTAL_FORMS", "0")]:

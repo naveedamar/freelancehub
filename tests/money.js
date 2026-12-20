@@ -1,9 +1,13 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const math = require("node:vm").runInNewContext(
-  fs.readFileSync("static/js/invoice.js","utf8") + "\n({lineAmount, taxAmount, format, hundredths})"
+  fs.readFileSync("static/js/invoice.js","utf8") + "\n({lineAmount, taxAmount, format, formatDate, hundredths})"
 );
-const {lineAmount, taxAmount, format, hundredths: parse} = math;
+const {lineAmount, taxAmount, format, formatDate, hundredths: parse} = math;
+assert.equal(formatDate("2028-03-04"), "04/03/2028");
+assert.equal(formatDate("2028-02-29"), "29/02/2028");
+assert.equal(formatDate("04/03/2028"), "04/03/2028");
+assert.equal(formatDate(""), "");
 const subtotal = lineAmount(parse("2"),parse("1750.25")) + lineAmount(parse("1.5"),parse("400"));
 assert.equal(format(subtotal), "4100.50");
 assert.equal(format(subtotal + taxAmount(subtotal,parse("7.5"))), "4408.04");

@@ -10,7 +10,7 @@
   <article class="item notice{% if not n.read %} unread{% endif %}">
     <div>
       <small>{{ n.created }} · {% if n.read %}Read{% else %}Unread{% endif %}</small>
-      <h2>{{ n.title }}</h2>{{ n.message }}
+      <h2>{{ n.title }}</h2>{{ n.display_message }}
     </div>
     <form action="{{ n.pk }}/read/" method="post" class="row">{% csrf_token %}
       <button class="secondary" name="open">Open record</button>

@@ -33,6 +33,8 @@ The font stack starts with Inter and falls back to installed system sans-serif f
 
 Page gutters start at 32 px and shrink to 16 px on narrow screens. Panel padding starts at 24 px and shrinks to 16 px. Standard buttons and text inputs are at least 44 px high. [Shared form fields](../templates/components/fields.html) retain visible labels and include an inline password visibility toggle for password inputs.
 
+Displayed dates use **DD/MM/YYYY**, including invoice previews and printed invoices. Timestamps add a 24-hour time in Asia/Karachi. Native date controls follow the browser’s date order and submit ISO values. The field hint gives **DD/MM/YYYY** for text entry when a picker is unavailable. See [MDN’s date input reference](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/date).
+
 ## Responsive and accessible behavior
 
 At 960 px and below, the public navigation and workspace sidebar collapse behind menu controls. At 720 px and below, tables display as labeled cards, the board stacks its columns and the inbox shows either the conversation list or the selected thread. Signup name fields stack at 540 px and below.

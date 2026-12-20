@@ -2,7 +2,8 @@ from django import forms
 from django.db.models import Q
 from django.utils import timezone
 
-from projects.forms import DateInput
+from config.forms import NativeDateField
+
 from .models import Invoice, InvoiceItem, Payment
 
 
@@ -10,7 +11,8 @@ class InvoiceForm(forms.ModelForm):
     class Meta:
         model = Invoice
         fields = ["client", "project", "issue", "due", "currency", "tax_rate", "notes"]
-        widgets = {"issue": DateInput(), "due": DateInput(), "notes": forms.Textarea(attrs={"rows": 2})}
+        field_classes = {"issue": NativeDateField, "due": NativeDateField}
+        widgets = {"notes": forms.Textarea(attrs={"rows": 2})}
         labels = {"tax_rate": "Tax rate (%)"}
 
     def __init__(self, space, *args, **kwargs):
@@ -58,7 +60,8 @@ class PaymentForm(forms.ModelForm):
     class Meta:
         model = Payment
         fields = ["amount", "date", "method", "reference", "notes", "token"]
-        widgets = {"date": DateInput(), "token": forms.HiddenInput(),
+        field_classes = {"date": NativeDateField}
+        widgets = {"token": forms.HiddenInput(),
                    "notes": forms.Textarea(attrs={"rows": 2})}
 
     def clean_date(self):

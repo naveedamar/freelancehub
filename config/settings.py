@@ -59,6 +59,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation." + name}
                             for name in ("UserAttributeSimilarityValidator", "MinimumLengthValidator",
                                          "CommonPasswordValidator", "NumericPasswordValidator")]
+LANGUAGE_CODE = "en-gb"
+FORMAT_MODULE_PATH = "config.formats"
 TIME_ZONE = "Asia/Karachi"
 USE_TZ = True
 STATIC_URL = "/static/"

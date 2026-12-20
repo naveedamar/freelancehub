@@ -5,7 +5,7 @@
   <div class="popover panel">
     <h2>Notifications</h2>
     {% for n in latest %}
-      <div class="item"><strong>{{ n.title }}</strong><small>{{ n.message|truncatechars:55 }}</small></div>
+      <div class="item"><strong>{{ n.title }}</strong><small>{{ n.display_message|truncatechars:55 }}</small></div>
     {% empty %}<p>No alerts yet.</p>{% endfor %}
     <a href="/notifications/">View notifications</a>
   </div>

@@ -2,22 +2,17 @@ from django import forms
 from django.contrib.auth.models import User
 from django.db.models import Q
 
+from config.forms import NativeDateField
+
 from .models import Project, Task
-
-
-class DateInput(forms.DateInput):
-    input_type = "date"
-
-    def __init__(self):
-        super().__init__(format="%Y-%m-%d")
 
 
 class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
         exclude = ["workspace", "archived"]
-        widgets = {"start": DateInput(), "deadline": DateInput(),
-                   "description": forms.Textarea(attrs={"rows": 3})}
+        field_classes = {"start": NativeDateField, "deadline": NativeDateField}
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, space, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -44,7 +39,8 @@ class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
         exclude = ["position"]
-        widgets = {"due": DateInput(), "description": forms.Textarea(attrs={"rows": 3})}
+        field_classes = {"due": NativeDateField}
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, space, *args, **kwargs):
         super().__init__(*args, **kwargs)

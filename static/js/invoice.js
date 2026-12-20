@@ -15,6 +15,11 @@ function taxAmount(subtotal, rate) {
 function format(value) {
   return String(value / 100n) + "." + String(value % 100n).padStart(2, "0");
 }
+function formatDate(value) {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (parts) return `${parts[3]}/${parts[2]}/${parts[1]}`;
+  return /^\d{2}\/\d{2}\/\d{4}$/.test(value) ? value : "";
+}
 if (typeof document !== "undefined") {
   const form = document.querySelector("#builder");
   const count = form.elements["items-TOTAL_FORMS"];
@@ -24,8 +29,8 @@ if (typeof document !== "undefined") {
     breakdown.replaceChildren();
     const fields = form.elements;
     document.querySelector("#recipient").textContent = [
-      fields.client.selectedOptions[0]?.text, fields.issue.value, fields.due.value
-    ].join(" · ");
+      fields.client.selectedOptions[0]?.text, formatDate(fields.issue.value), formatDate(fields.due.value)
+    ].filter(Boolean).join(" · ");
     let subtotal = 0n;
     let valid = true;
     for (const line of form.querySelectorAll(".line")) {
